@@ -1,5 +1,4 @@
 # Backend Dockerfile for Fashion Agent
-# Optimized for Railway deployment with uv package manager
 
 FROM python:3.11-slim
 
@@ -9,7 +8,9 @@ WORKDIR /app
 # Install system dependencies
 RUN apt-get update && apt-get install -y \
     curl \
-    && rm -rf /var/lib/apt/lists/*
+    ca-certificates \
+    && rm -rf /var/lib/apt/lists/* \
+    && update-ca-certificates
 
 # Copy dependency files
 COPY pyproject.toml ./

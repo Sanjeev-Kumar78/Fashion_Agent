@@ -23,8 +23,19 @@ class Database:
     def connect(self):
         """Establish connection to MongoDB"""
         try:
-            self.client = MongoClient(config.MONGODB_URI)
+            # Add SSL/TLS configuration for MongoDB Atlas
+            self.client = MongoClient(
+                config.MONGODB_URI,
+                tls=True,
+                tlsAllowInvalidCertificates=False,
+                serverSelectionTimeoutMS=5000,
+                connectTimeoutMS=10000,
+                socketTimeoutMS=10000
+            )
             self.db = self.client[config.MONGODB_DB_NAME]
+
+            # Test the connection
+            self.client.admin.command('ping')
 
             # Initialize GridFS for image storage
             self.gridfs = gridfs.GridFS(self.db)
