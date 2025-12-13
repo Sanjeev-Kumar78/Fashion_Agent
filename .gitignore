@@ -2,8 +2,6 @@
 venv/
 .env
 
-# Credentials for Google Cloud Bucket
-fashion-ai-481107-fa4974739fb4.json
 
 #pyc files
 __pycache__/
