@@ -7,6 +7,7 @@ from pymongo.errors import CollectionInvalid
 import gridfs
 from config import config
 import logging
+import certifi
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
@@ -23,14 +24,15 @@ class Database:
     def connect(self):
         """Establish connection to MongoDB"""
         try:
-            # Add SSL/TLS configuration for MongoDB Atlas
+            # Add SSL/TLS configuration for MongoDB Atlas with certifi certificates
             self.client = MongoClient(
                 config.MONGODB_URI,
                 tls=True,
                 tlsAllowInvalidCertificates=False,
-                serverSelectionTimeoutMS=5000,
-                connectTimeoutMS=10000,
-                socketTimeoutMS=10000
+                tlsCAFile=certifi.where(),
+                serverSelectionTimeoutMS=30000,
+                connectTimeoutMS=30000,
+                socketTimeoutMS=30000
             )
             self.db = self.client[config.MONGODB_DB_NAME]
 
