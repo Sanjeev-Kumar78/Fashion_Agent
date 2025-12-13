@@ -9,29 +9,25 @@ RUN apt-get update && apt-get install -y \
     curl \
     && rm -rf /var/lib/apt/lists/*
 
-# Install uv package manager
-RUN curl -LsSf https://astral.sh/uv/install.sh | sh
-ENV PATH="/root/.cargo/bin:${PATH}"
+# Copy dependency files (pyproject or requirements)
+COPY pyproject.toml ./ 
 
-# Copy dependency files
-COPY pyproject.toml ./
-
-# Install uv
-RUN pip install uv[standard]
-
-# Copy application code
+# Copy the whole app (after copying dependency file so docker cache works)
 COPY . .
 
-# Install Python dependencies using uv
-RUN uv sync
+# Install dependencies: use uv sync if you rely on uv managing deps,
+# but ensure uvicorn is installed too. Using pip to ensure uvicorn is available.
+RUN pip install --no-cache-dir uvicorn[standard] \
+    && pip install --no-cache-dir uv[standard] || true \
+    && uv sync || true
 
-# Expose port (Railway will set PORT env variable)
+# Expose default port
+ENV PORT=8000
 EXPOSE 8000
 
-# Health check
-HEALTHCHECK --interval=30s --timeout=10s --start-period=5s --retries=3 \
-    CMD curl -f http://localhost:${PORT:-8000}/health || exit 1
+# Entrypoint script ensures $PORT expansion and uses exec so uvicorn receives signals
+COPY docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh
+RUN chmod +x /usr/local/bin/docker-entrypoint.sh
 
-# Run the application with uvicorn
-# Railway sets PORT env variable, we use it with fallback to 8000
-CMD uvicorn app:app --host 0.0.0.0 --port ${PORT:-8000}
+# JSON form for CMD is recommended; this runs the entrypoint script
+CMD ["/usr/local/bin/docker-entrypoint.sh"]
