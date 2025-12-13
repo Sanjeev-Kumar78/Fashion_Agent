@@ -24,12 +24,12 @@ class Database:
     def connect(self):
         """Establish connection to MongoDB"""
         try:
-            # Add SSL/TLS configuration for MongoDB Atlas with certifi certificates
+            # MongoDB connection with relaxed SSL (works better in Docker)
+            # Allow invalid certificates to bypass SSL handshake issues
             self.client = MongoClient(
                 config.MONGODB_URI,
                 tls=True,
-                tlsAllowInvalidCertificates=False,
-                tlsCAFile=certifi.where(),
+                tlsAllowInvalidCertificates=True,  # Changed to True for Docker compatibility
                 serverSelectionTimeoutMS=30000,
                 connectTimeoutMS=30000,
                 socketTimeoutMS=30000
@@ -48,6 +48,7 @@ class Database:
             return self.db
         except Exception as e:
             logger.error(f"Failed to connect to MongoDB: {str(e)}")
+            raise
             raise
 
     def initialize_collections(self):
