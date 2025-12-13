@@ -82,7 +82,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       await localforage.setItem(USER_STORAGE_KEY, userData);
       await localforage.setItem("auth_token", data.access_token);
     } catch (error) {
-      console.error("Login error:", error);
       if (
         error instanceof TypeError &&
         error.message.includes("Failed to fetch")
@@ -129,7 +128,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       await localforage.setItem(USER_STORAGE_KEY, userData);
       await localforage.setItem("auth_token", data.access_token);
     } catch (error) {
-      console.error("Signup error:", error);
       if (
         error instanceof TypeError &&
         error.message.includes("Failed to fetch")

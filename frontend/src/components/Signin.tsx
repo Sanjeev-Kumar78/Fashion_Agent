@@ -83,7 +83,7 @@ export default function Signin() {
             <div className="p-3 bg-linear-to-br from-purple-500 to-fuchsia-600 rounded-xl shadow-lg shadow-purple-500/40">
               <Mail className="w-5 h-5 text-white" />
             </div>
-            <h1 className="text-2xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-purple-400 to-pink-400">
+            <h1 className="text-2xl font-bold bg-clip-text text-transparent bg-linear-to-r from-purple-400 to-pink-400">
               Sign in to FashionAI
             </h1>
           </div>
@@ -142,7 +142,7 @@ export default function Signin() {
               disabled={loading}
               whileHover={{ scale: loading ? 1 : 1.02 }}
               whileTap={{ scale: loading ? 1 : 0.98 }}
-              className="w-full flex items-center justify-center gap-3 py-3 rounded-xl bg-gradient-to-r from-purple-600 to-fuchsia-600 text-white font-semibold hover:from-purple-700 hover:to-fuchsia-700 disabled:opacity-60 shadow-lg shadow-purple-500/30 hover:shadow-purple-500/50 transition-all duration-200"
+              className="w-full flex items-center justify-center gap-3 py-3 rounded-xl bg-linear-to-r from-purple-600 to-fuchsia-600 text-white font-semibold hover:from-purple-700 hover:to-fuchsia-700 disabled:opacity-60 shadow-lg shadow-purple-500/30 hover:shadow-purple-500/50 transition-all duration-200"
             >
               {loading ? (
                 <Loader2 className="w-5 h-5 animate-spin" />

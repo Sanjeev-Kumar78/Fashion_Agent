@@ -27,7 +27,7 @@ const TabButton = ({ active, onClick, icon, label }: TabButtonProps) => (
     {active && (
       <motion.div
         layoutId="activeTab"
-        className="absolute inset-0 bg-gradient-to-r from-purple-600 via-pink-600 to-fuchsia-600 rounded-xl shadow-lg"
+        className="absolute inset-0 bg-linear-to-r from-purple-600 via-pink-600 to-fuchsia-600 rounded-xl shadow-lg"
         transition={{ type: "spring", bounce: 0.2, duration: 0.6 }}
       />
     )}
@@ -47,7 +47,7 @@ export default function Home() {
     <>
       <div className="min-h-screen bg-linear-to-br from-gray-950 via-gray-900 to-black relative overflow-hidden">
         {/* Grid pattern overlay */}
-        <div className="absolute inset-0 bg-[linear-gradient(rgba(139,92,246,0.03)_1px,transparent_1px),linear-gradient(90deg,rgba(139,92,246,0.03)_1px,transparent_1px)] bg-[size:64px_64px] [mask-image:radial-gradient(ellipse_80%_50%_at_50%_50%,black,transparent)]" />
+        <div className="absolute inset-0 bg-[linear-gradient(rgba(139,92,246,0.03)_1px,transparent_1px),linear-gradient(90deg,rgba(139,92,246,0.03)_1px,transparent_1px)] bg-size-[64px_64px] mask-[radial-gradient(ellipse_80%_50%_at_50%_50%,black,transparent)]" />
 
         {/* Animated background elements */}
         <div className="absolute inset-0 overflow-hidden pointer-events-none">
@@ -116,11 +116,11 @@ export default function Home() {
               transition={{ delay: 0.3, duration: 0.8 }}
               className="text-6xl font-bold mb-4 leading-tight"
             >
-              <span className="bg-gradient-to-b from-white to-gray-400 bg-clip-text text-transparent">
+              <span className="bg-linear-to-b from-white to-gray-400 bg-clip-text text-transparent">
                 Context-Aware
               </span>
               <br />
-              <span className="bg-gradient-to-r from-purple-400 via-pink-400 to-fuchsia-400 bg-clip-text text-transparent">
+              <span className="bg-linear-to-r from-purple-400 via-pink-400 to-fuchsia-400 bg-clip-text text-transparent">
                 Fashion Engine
               </span>
             </motion.h1>
@@ -270,7 +270,7 @@ const FeatureCard = ({
           {icon}
         </motion.div>
 
-        <h3 className="text-xl font-bold text-white mb-3 group-hover:text-transparent group-hover:bg-clip-text group-hover:bg-gradient-to-r group-hover:from-purple-400 group-hover:to-pink-400 transition-all duration-300">
+        <h3 className="text-xl font-bold text-white mb-3 group-hover:text-transparent group-hover:bg-clip-text group-hover:bg-linear-to-r group-hover:from-purple-400 group-hover:to-pink-400 transition-all duration-300">
           {title}
         </h3>
 

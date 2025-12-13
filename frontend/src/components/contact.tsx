@@ -69,7 +69,7 @@ export default function Contact() {
             initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.1, duration: 0.6 }}
-            className="text-4xl md:text-6xl font-bold leading-tight mb-4 bg-clip-text text-transparent bg-gradient-to-r from-indigo-300 to-pink-400"
+            className="text-4xl md:text-6xl font-bold leading-tight mb-4 bg-clip-text text-transparent bg-linear-to-r from-indigo-300 to-pink-400"
           >
             Contact FashionAI
           </motion.h1>
@@ -154,7 +154,7 @@ export default function Contact() {
                     <button
                       type="submit"
                       disabled={loading}
-                      className="px-5 py-3 rounded-xl bg-gradient-to-r from-purple-600 to-fuchsia-600 text-white font-semibold disabled:opacity-60"
+                      className="px-5 py-3 rounded-xl bg-linear-to-r from-purple-600 to-fuchsia-600 text-white font-semibold disabled:opacity-60"
                     >
                       {loading ? "Sending..." : "Send message"}
                     </button>

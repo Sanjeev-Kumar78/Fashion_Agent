@@ -17,12 +17,6 @@ const getApiBaseUrl = () => {
 
 export const API_BASE_URL = getApiBaseUrl();
 
-// Log in development to debug
-if (import.meta.env.DEV) {
-  console.log("API_BASE_URL configured as:", API_BASE_URL);
-  console.log("VITE_API_URL env var:", import.meta.env.VITE_API_URL);
-}
-
 export const API_ENDPOINTS = {
   // Auth endpoints
   AUTH_REGISTER: "/api/auth/register",

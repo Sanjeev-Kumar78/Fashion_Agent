@@ -27,7 +27,8 @@ export default function Dashboard() {
       const data = await closetAPI.getStats(user.id);
       setStats(data);
     } catch (error) {
-      console.error("Failed to load stats:", error);
+      // Ignore stats loading errors
+      console.error("Failed to load closet stats:", error);
     } finally {
       setLoading(false);
     }
@@ -71,7 +72,7 @@ export default function Dashboard() {
   ];
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-black via-purple-950/20 to-black">
+    <div className="min-h-screen bg-linear-to-br from-black via-purple-950/20 to-black">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
         {/* Welcome Header */}
         <motion.div
@@ -79,7 +80,7 @@ export default function Dashboard() {
           animate={{ opacity: 1, y: 0 }}
           className="mb-12"
         >
-          <h1 className="text-4xl md:text-5xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-purple-400 via-pink-400 to-purple-400 mb-3">
+          <h1 className="text-4xl md:text-5xl font-bold bg-clip-text text-transparent bg-linear-to-r from-purple-400 via-pink-400 to-purple-400 mb-3">
             Welcome back, {user?.name}! ✨
           </h1>
           <p className="text-gray-400 text-lg">
@@ -200,7 +201,7 @@ export default function Dashboard() {
               </div>
               <Link
                 to="/upload"
-                className="px-4 py-2 bg-gradient-to-r from-purple-500 to-pink-600 rounded-lg text-white font-medium hover:shadow-lg hover:shadow-purple-500/50 transition-all"
+                className="px-4 py-2 bg-linear-to-r from-purple-500 to-pink-600 rounded-lg text-white font-medium hover:shadow-lg hover:shadow-purple-500/50 transition-all"
               >
                 Upload
               </Link>
@@ -217,7 +218,7 @@ export default function Dashboard() {
               </div>
               <Link
                 to="/outfit"
-                className="px-4 py-2 bg-gradient-to-r from-pink-500 to-rose-600 rounded-lg text-white font-medium hover:shadow-lg hover:shadow-pink-500/50 transition-all"
+                className="px-4 py-2 bg-linear-to-r from-pink-500 to-rose-600 rounded-lg text-white font-medium hover:shadow-lg hover:shadow-pink-500/50 transition-all"
               >
                 Try Now
               </Link>

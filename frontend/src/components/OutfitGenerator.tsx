@@ -85,7 +85,7 @@ export default function OutfitGenerator({ userId }: OutfitGeneratorProps) {
           <div className="p-3 bg-linear-to-br from-purple-500 to-pink-600 rounded-2xl shadow-lg shadow-purple-500/50">
             <ShoppingBag className="h-6 w-6 text-white" />
           </div>
-          <h2 className="text-3xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-purple-400 to-pink-400">
+          <h2 className="text-3xl font-bold bg-clip-text text-transparent bg-linear-to-r from-purple-400 to-pink-400">
             What Should I Wear?
           </h2>
         </div>
@@ -155,7 +155,7 @@ export default function OutfitGenerator({ userId }: OutfitGeneratorProps) {
             "flex items-center justify-center gap-3",
             loading || !occasion
               ? "bg-gray-800 cursor-not-allowed text-gray-600 border border-white/10"
-              : "bg-gradient-to-r from-purple-600 to-fuchsia-600 hover:from-purple-700 hover:to-fuchsia-700 text-white shadow-purple-500/50 hover:shadow-purple-500/60 border border-white/20"
+              : "bg-linear-to-r from-purple-600 to-fuchsia-600 hover:from-purple-700 hover:to-fuchsia-700 text-white shadow-purple-500/50 hover:shadow-purple-500/60 border border-white/20"
           )}
         >
           {loading ? (
@@ -217,7 +217,7 @@ export default function OutfitGenerator({ userId }: OutfitGeneratorProps) {
                   <div className="p-2 bg-linear-to-br from-purple-500 to-fuchsia-600 rounded-xl shadow-lg shadow-purple-500/40">
                     <Sparkles className="h-5 w-5 text-white" />
                   </div>
-                  <h3 className="text-2xl font-bold bg-gradient-to-r from-purple-400 to-pink-400 bg-clip-text text-transparent">
+                  <h3 className="text-2xl font-bold bg-linear-to-r from-purple-400 to-pink-400 bg-clip-text text-transparent">
                     Your Outfit for {outfit.occasion}
                   </h3>
                 </motion.div>
@@ -234,7 +234,7 @@ export default function OutfitGenerator({ userId }: OutfitGeneratorProps) {
                       <TrendingUp className="h-4 w-4" />
                       Confidence Score
                     </span>
-                    <span className="text-2xl font-bold bg-gradient-to-r from-purple-400 to-pink-400 bg-clip-text text-transparent">
+                    <span className="text-2xl font-bold bg-linear-to-r from-purple-400 to-pink-400 bg-clip-text text-transparent">
                       {Math.round(outfit.confidence_score * 100)}%
                     </span>
                   </div>
@@ -243,7 +243,7 @@ export default function OutfitGenerator({ userId }: OutfitGeneratorProps) {
                       initial={{ width: 0 }}
                       animate={{ width: `${outfit.confidence_score * 100}%` }}
                       transition={{ duration: 1, delay: 0.4, ease: "easeOut" }}
-                      className="bg-gradient-to-r from-purple-500 to-fuchsia-600 h-3 rounded-full shadow-lg shadow-purple-500/50"
+                      className="bg-linear-to-r from-purple-500 to-fuchsia-600 h-3 rounded-full shadow-lg shadow-purple-500/50"
                     />
                   </div>
                 </motion.div>
@@ -262,24 +262,36 @@ export default function OutfitGenerator({ userId }: OutfitGeneratorProps) {
                       {/* Item Image */}
                       <div className="aspect-square bg-white/5 flex items-center justify-center overflow-hidden border-b border-white/10 group-hover:border-purple-400/50 transition-colors">
                         {item.image_data?.full_url ? (
-                          <img
-                            src={item.image_data.full_url}
-                            alt={item.meta.type}
-                            className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300"
-                            onError={(e) => {
-                              e.currentTarget.style.display = "none";
-                              e.currentTarget.nextElementSibling?.classList.remove(
-                                "hidden"
-                              );
-                            }}
-                          />
-                        ) : null}
-                        <Shirt
-                          className={cn(
-                            "w-16 h-16 text-gray-600 group-hover:text-purple-400 transition-colors",
-                            item.image_data?.full_url && "hidden"
-                          )}
-                        />
+                          <>
+                            <img
+                              src={item.image_data.full_url}
+                              alt={item.meta.type}
+                              className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300"
+                              loading="lazy"
+                              onError={(e) => {
+                                e.currentTarget.style.display = "none";
+                                const fallback =
+                                  e.currentTarget.nextElementSibling;
+                                if (fallback instanceof HTMLElement) {
+                                  fallback.classList.remove("hidden");
+                                }
+                              }}
+                            />
+                            <div className="hidden flex-col items-center justify-center">
+                              <Shirt className="w-16 h-16 text-gray-600" />
+                              <p className="text-xs text-gray-500 mt-2">
+                                Image unavailable
+                              </p>
+                            </div>
+                          </>
+                        ) : (
+                          <div className="flex flex-col items-center justify-center">
+                            <Shirt className="w-16 h-16 text-gray-600" />
+                            <p className="text-xs text-gray-500 mt-2">
+                              No image
+                            </p>
+                          </div>
+                        )}
                       </div>
 
                       {/* Item Details */}
@@ -304,7 +316,7 @@ export default function OutfitGenerator({ userId }: OutfitGeneratorProps) {
                             initial={{ scale: 0 }}
                             animate={{ scale: 1 }}
                             transition={{ delay: 0.8 + index * 0.1 }}
-                            className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-bold bg-gradient-to-r from-pink-500 to-fuchsia-500 text-white shadow-lg shadow-pink-500/50"
+                            className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-bold bg-linear-to-r from-pink-500 to-fuchsia-500 text-white shadow-lg shadow-pink-500/50"
                           >
                             <TrendingUp className="h-3 w-3" />
                             Trending
@@ -340,10 +352,10 @@ export default function OutfitGenerator({ userId }: OutfitGeneratorProps) {
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ delay: 0.9 }}
-                    className="mt-4 bg-gradient-to-r from-purple-500/10 to-fuchsia-500/10 rounded-2xl p-5 border-2 border-purple-500/30 backdrop-blur-sm"
+                    className="mt-4 bg-linear-to-r from-purple-500/10 to-fuchsia-500/10 rounded-2xl p-5 border-2 border-purple-500/30 backdrop-blur-sm"
                   >
                     <p className="text-sm text-purple-300 flex items-start gap-2">
-                      <TrendingUp className="h-4 w-4 mt-0.5 flex-shrink-0" />
+                      <TrendingUp className="h-4 w-4 mt-0.5 shrink-0" />
                       <span>
                         <span className="font-bold">Trend Insight:</span>{" "}
                         {outfit.trend_context}

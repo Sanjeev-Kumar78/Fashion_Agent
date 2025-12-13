@@ -91,7 +91,7 @@ export default function MyCloset() {
         >
           <div className="flex items-center justify-between mb-6">
             <div>
-              <h1 className="text-4xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-purple-400 to-pink-400 mb-2">
+              <h1 className="text-4xl font-bold bg-clip-text text-transparent bg-linear-to-r from-purple-400 to-pink-400 mb-2">
                 My Closet
               </h1>
               <p className="text-gray-400">
@@ -101,7 +101,7 @@ export default function MyCloset() {
             </div>
             <Link
               to="/upload"
-              className="px-6 py-3 bg-gradient-to-r from-purple-500 to-pink-600 rounded-xl text-white font-medium hover:shadow-lg hover:shadow-purple-500/50 transition-all flex items-center gap-2"
+              className="px-6 py-3 bg-linear-to-r from-purple-500 to-pink-600 rounded-xl text-white font-medium hover:shadow-lg hover:shadow-purple-500/50 transition-all flex items-center gap-2"
             >
               <Upload className="h-5 w-5" />
               Add Item
@@ -131,7 +131,7 @@ export default function MyCloset() {
 
           {/* Filter Categories */}
           <div className="flex items-center gap-3 overflow-x-auto pb-2">
-            <Filter className="h-5 w-5 text-gray-400 flex-shrink-0" />
+            <Filter className="h-5 w-5 text-gray-400 shrink-0" />
             {categories.map((category) => (
               <button
                 key={category}
@@ -141,7 +141,7 @@ export default function MyCloset() {
                 className={cn(
                   "px-4 py-2 rounded-lg font-medium transition-all whitespace-nowrap",
                   filterType === (category === "All" ? "" : category)
-                    ? "bg-gradient-to-r from-purple-500 to-pink-600 text-white shadow-lg shadow-purple-500/30"
+                    ? "bg-linear-to-r from-purple-500 to-pink-600 text-white shadow-lg shadow-purple-500/30"
                     : "bg-white/5 text-gray-400 hover:text-white hover:bg-white/10"
                 )}
               >
@@ -187,7 +187,7 @@ export default function MyCloset() {
             </p>
             <Link
               to="/upload"
-              className="inline-flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-purple-500 to-pink-600 rounded-xl text-white font-medium hover:shadow-lg hover:shadow-purple-500/50 transition-all"
+              className="inline-flex items-center gap-2 px-6 py-3 bg-linear-to-r from-purple-500 to-pink-600 rounded-xl text-white font-medium hover:shadow-lg hover:shadow-purple-500/50 transition-all"
             >
               <Upload className="h-5 w-5" />
               Upload Your First Item
@@ -233,7 +233,7 @@ export default function MyCloset() {
                       {/* Trend Score Badge */}
                       {item.current_trend_score !== undefined &&
                         item.current_trend_score > 0.6 && (
-                          <div className="absolute top-3 right-3 px-3 py-1 bg-gradient-to-r from-purple-500 to-pink-600 rounded-full flex items-center gap-1 shadow-lg">
+                          <div className="absolute top-3 right-3 px-3 py-1 bg-linear-to-r from-purple-500 to-pink-600 rounded-full flex items-center gap-1 shadow-lg">
                             <TrendingUp className="h-3 w-3 text-white" />
                             <span className="text-xs font-bold text-white">
                               {(item.current_trend_score * 100).toFixed(0)}%

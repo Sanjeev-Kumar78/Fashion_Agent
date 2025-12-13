@@ -40,16 +40,6 @@ export default function TrendsDashboard() {
           0.6,
           12
         );
-        console.log("Trending Items Response:", itemsResponse);
-        console.log(
-          "Items with image data:",
-          itemsResponse.items?.map((item) => ({
-            item_id: item.item_id,
-            has_image_data: !!item.image_data,
-            full_url: item.image_data?.full_url,
-            file_id: item.image_data?.file_id,
-          }))
-        );
         setTrendingItems(itemsResponse.items || []);
       }
     } catch (err) {
@@ -104,7 +94,7 @@ export default function TrendsDashboard() {
         >
           <div className="flex items-center justify-between mb-6">
             <div>
-              <h1 className="text-4xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-purple-400 to-pink-400 mb-2">
+              <h1 className="text-4xl font-bold bg-clip-text text-transparent bg-linear-to-r from-purple-400 to-pink-400 mb-2">
                 Fashion Trends
               </h1>
               <p className="text-gray-400">
@@ -114,7 +104,7 @@ export default function TrendsDashboard() {
             <button
               onClick={handleUpdateTrends}
               disabled={updating}
-              className="px-6 py-3 bg-gradient-to-r from-purple-500 to-pink-600 rounded-xl text-white font-medium hover:shadow-lg hover:shadow-purple-500/50 transition-all flex items-center gap-2 disabled:opacity-50"
+              className="px-6 py-3 bg-linear-to-r from-purple-500 to-pink-600 rounded-xl text-white font-medium hover:shadow-lg hover:shadow-purple-500/50 transition-all flex items-center gap-2 disabled:opacity-50"
             >
               {updating ? (
                 <Loader2 className="h-5 w-5 animate-spin" />
@@ -200,7 +190,7 @@ export default function TrendsDashboard() {
                               delay: 0.5 + index * 0.1,
                               duration: 0.5,
                             }}
-                            className="h-full bg-gradient-to-r from-purple-500 to-pink-600 rounded-full"
+                            className="h-full bg-linear-to-r from-purple-500 to-pink-600 rounded-full"
                           />
                         </div>
                         <span className="text-xs text-gray-400">
@@ -270,28 +260,30 @@ export default function TrendsDashboard() {
                       {/* Image */}
                       <div className="relative aspect-square bg-white/5 overflow-hidden">
                         {item.image_data?.full_url ? (
-                          <img
-                            src={item.image_data.full_url}
-                            alt={item.meta?.type || "Clothing item"}
-                            className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300"
-                            onError={(e) => {
-                              console.error("Image load error:", {
-                                url: item.image_data?.full_url,
-                                file_id: item.image_data?.file_id,
-                                item_id: item.item_id,
-                              });
-                              e.currentTarget.src =
-                                'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="100" height="100"%3E%3Crect fill="%23374151" width="100" height="100"/%3E%3C/svg%3E';
-                            }}
-                            onLoad={() => {
-                              console.log(
-                                "Image loaded successfully:",
-                                item.image_data?.full_url
-                              );
-                            }}
-                          />
+                          <>
+                            <img
+                              src={item.image_data.full_url}
+                              alt={item.meta?.type || "Clothing item"}
+                              className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300"
+                              loading="lazy"
+                              onError={(e) => {
+                                e.currentTarget.style.display = "none";
+                                const fallback =
+                                  e.currentTarget.nextElementSibling;
+                                if (fallback instanceof HTMLElement) {
+                                  fallback.style.display = "flex";
+                                }
+                              }}
+                            />
+                            <div className="w-full h-full hidden items-center justify-center flex-col">
+                              <Shirt className="h-12 w-12 text-gray-600" />
+                              <p className="text-xs text-gray-500 mt-2">
+                                Image unavailable
+                              </p>
+                            </div>
+                          </>
                         ) : (
-                          <div className="w-full h-full flex items-center justify-center">
+                          <div className="w-full h-full flex items-center justify-center flex-col">
                             <Shirt className="h-12 w-12 text-gray-600" />
                             <p className="text-xs text-gray-500 mt-2">
                               No image
@@ -300,7 +292,7 @@ export default function TrendsDashboard() {
                         )}
 
                         {/* Trend Score Badge */}
-                        <div className="absolute top-3 right-3 px-3 py-1 bg-gradient-to-r from-purple-500 to-pink-600 rounded-full flex items-center gap-1 shadow-lg">
+                        <div className="absolute top-3 right-3 px-3 py-1 bg-linear-to-r from-purple-500 to-pink-600 rounded-full flex items-center gap-1 shadow-lg">
                           <TrendingUp className="h-3 w-3 text-white" />
                           <span className="text-xs font-bold text-white">
                             {(item.current_trend_score! * 100).toFixed(0)}%
@@ -345,7 +337,7 @@ export default function TrendsDashboard() {
             </p>
             <Link
               to="/upload"
-              className="inline-flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-purple-500 to-pink-600 rounded-xl text-white font-medium hover:shadow-lg hover:shadow-purple-500/50 transition-all"
+              className="inline-flex items-center gap-2 px-6 py-3 bg-linear-to-r from-purple-500 to-pink-600 rounded-xl text-white font-medium hover:shadow-lg hover:shadow-purple-500/50 transition-all"
             >
               <Shirt className="h-5 w-5" />
               Upload Items

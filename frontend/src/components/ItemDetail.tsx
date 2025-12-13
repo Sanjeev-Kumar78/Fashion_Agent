@@ -185,7 +185,7 @@ export default function ItemDetail() {
 
               {/* Trend Score Badge */}
               {item.current_trend_score !== undefined && (
-                <div className="absolute top-6 right-6 px-4 py-2 bg-gradient-to-r from-purple-500 to-pink-600 rounded-full flex items-center gap-2 shadow-xl">
+                <div className="absolute top-6 right-6 px-4 py-2 bg-linear-to-r from-purple-500 to-pink-600 rounded-full flex items-center gap-2 shadow-xl">
                   <TrendingUp className="h-5 w-5 text-white" />
                   <span className="text-sm font-bold text-white">
                     {(item.current_trend_score * 100).toFixed(0)}% Trendy

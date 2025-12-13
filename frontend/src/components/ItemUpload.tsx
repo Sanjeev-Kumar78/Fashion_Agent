@@ -116,7 +116,7 @@ export default function ItemUpload({
           <div className="p-3 bg-linear-to-br from-purple-500 to-fuchsia-600 rounded-2xl shadow-lg shadow-purple-500/40">
             <Upload className="h-6 w-6 text-white" />
           </div>
-          <h2 className="text-3xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-purple-400 to-pink-400">
+          <h2 className="text-3xl font-bold bg-clip-text text-transparent bg-linear-to-r from-purple-400 to-pink-400">
             Add to Your Closet
           </h2>
         </div>
@@ -154,7 +154,7 @@ export default function ItemUpload({
               <motion.div
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
-                className="absolute inset-0 bg-gradient-to-r from-purple-500 to-fuchsia-500 rounded-2xl blur-xl opacity-20"
+                className="absolute inset-0 bg-linear-to-r from-purple-500 to-fuchsia-500 rounded-2xl blur-xl opacity-20"
               />
             )}
 
@@ -239,7 +239,7 @@ export default function ItemUpload({
               initial={{ opacity: 0, y: -10, height: 0 }}
               animate={{ opacity: 1, y: 0, height: "auto" }}
               exit={{ opacity: 0, y: -10, height: 0 }}
-              className="mt-4 p-5 bg-gradient-to-r from-green-500/10 to-emerald-500/10 border-2 border-green-500/30 rounded-2xl backdrop-blur-sm"
+              className="mt-4 p-5 bg-linear-to-r from-green-500/10 to-emerald-500/10 border-2 border-green-500/30 rounded-2xl backdrop-blur-sm"
             >
               <div className="flex items-center gap-3">
                 <motion.div
@@ -309,7 +309,7 @@ export default function ItemUpload({
                 transition={{ delay: 0.4 + index * 0.1 }}
                 className="flex items-start gap-3 text-sm text-blue-300/90"
               >
-                <Sparkles className="h-4 w-4 mt-0.5 text-blue-400 flex-shrink-0" />
+                <Sparkles className="h-4 w-4 mt-0.5 text-blue-400 shrink-0" />
                 <span>{item}</span>
               </motion.li>
             ))}
