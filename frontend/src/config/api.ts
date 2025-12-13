@@ -1,6 +1,27 @@
 // API configuration and endpoints
-export const API_BASE_URL =
-  import.meta.env.VITE_API_URL || "http://localhost:8000";
+// Ensure API_BASE_URL is a complete URL with protocol
+const getApiBaseUrl = () => {
+  const envUrl = import.meta.env.VITE_API_URL || "http://localhost:8000";
+
+  // Remove any trailing slashes
+  const cleanUrl = envUrl.replace(/\/+$/, "");
+
+  // If it starts with http:// or https://, use it as-is
+  if (cleanUrl.startsWith("http://") || cleanUrl.startsWith("https://")) {
+    return cleanUrl;
+  }
+
+  // If it's a relative path or just a domain, prepend https://
+  return `https://${cleanUrl}`;
+};
+
+export const API_BASE_URL = getApiBaseUrl();
+
+// Log in development to debug
+if (import.meta.env.DEV) {
+  console.log("API_BASE_URL configured as:", API_BASE_URL);
+  console.log("VITE_API_URL env var:", import.meta.env.VITE_API_URL);
+}
 
 export const API_ENDPOINTS = {
   // Auth endpoints
