@@ -1,4 +1,6 @@
 # Backend Dockerfile for Fashion Agent
+# Optimized for Railway deployment with uv package manager
+
 FROM python:3.11-slim
 
 # Set working directory
@@ -9,25 +11,26 @@ RUN apt-get update && apt-get install -y \
     curl \
     && rm -rf /var/lib/apt/lists/*
 
-# Copy dependency files (pyproject or requirements)
-COPY pyproject.toml ./ 
+# Install uv package manager
+RUN curl -LsSf https://astral.sh/uv/install.sh | sh
+ENV PATH="/root/.cargo/bin:${PATH}"
 
-# Copy the whole app (after copying dependency file so docker cache works)
+# Copy dependency files
+COPY pyproject.toml ./
+
+# Install Python dependencies using uv
+RUN uv pip install --system --no-cache -r pyproject.toml
+
+# Copy application code
 COPY . .
 
-# Install dependencies: use uv sync if you rely on uv managing deps,
-# but ensure uvicorn is installed too. Using pip to ensure uvicorn is available.
-RUN pip install --no-cache-dir uvicorn[standard] \
-    && pip install --no-cache-dir uv[standard] || true \
-    && uv sync || true
+# Create necessary directories
+RUN mkdir -p logs
 
-# Expose default port
-ENV PORT=8000
+# Expose port (Railway/Docker will set PORT env variable)
 EXPOSE 8000
 
-# Entrypoint script ensures $PORT expansion and uses exec so uvicorn receives signals
-COPY docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh
-RUN chmod +x /usr/local/bin/docker-entrypoint.sh
 
-# JSON form for CMD is recommended; this runs the entrypoint script
-CMD ["/usr/local/bin/docker-entrypoint.sh"]
+# Run the application with uvicorn
+# Use shell form to allow environment variable expansion
+CMD uvicorn app:app --host 0.0.0.0 --port ${PORT:-8000}
