@@ -1,6 +1,4 @@
 # Backend Dockerfile for Fashion Agent
-# Optimized for Railway deployment with uv package manager
-
 FROM python:3.11-slim
 
 # Set working directory
@@ -18,14 +16,14 @@ ENV PATH="/root/.cargo/bin:${PATH}"
 # Copy dependency files
 COPY pyproject.toml ./
 
-# Install Python dependencies using uv
-RUN uv pip install --system --no-cache -r pyproject.toml
+# Install uv
+RUN pip install uv[standard]
 
 # Copy application code
 COPY . .
 
-# Create necessary directories
-RUN mkdir -p logs
+# Install Python dependencies using uv
+RUN uv sync
 
 # Expose port (Railway will set PORT env variable)
 EXPOSE 8000

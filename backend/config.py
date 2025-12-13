@@ -13,14 +13,11 @@ class Config:
     # Server Settings
     PORT = int(os.getenv("PORT", "8000"))
     HOST = os.getenv("HOST", "localhost")
-    # Backend URL for constructing full image URLs
-    # In production (Railway), this should be set to your Railway app URL
-    # In Docker, this should be set to the service name or exposed URL
     BACKEND_URL = os.getenv(
         "BACKEND_URL", f"http://{os.getenv('HOST', 'localhost')}:{os.getenv('PORT', '8000')}")
     # CORS allowed origins (comma-separated list)
     CORS_ORIGINS = os.getenv(
-        "CORS_ORIGINS", "http://localhost:5173,http://localhost:3000,http://localhost:5174")
+        "CORS_ORIGINS", "http://localhost:5173")
 
     # MongoDB Settings
     MONGODB_URI = os.getenv("MONGODB_URI", "mongodb://localhost:27017/")
@@ -62,7 +59,7 @@ class Config:
     # Authentication Settings
     JWT_SECRET_KEY = os.getenv(
         "JWT_SECRET_KEY", "your-secret-key-change-in-production")
-    JWT_ALGORITHM = "HS256"  # Hardcoded in auth_service.py
+    JWT_ALGORITHM = "HS256"
 
 
 config = Config()
