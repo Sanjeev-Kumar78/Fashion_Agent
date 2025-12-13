@@ -218,7 +218,7 @@ class RecommendationEngine:
         item['image_data'] = {
             'file_id': file_id,
             'url': item['image_endpoint'],
-            'full_url': f"http://localhost:{config.PORT}{item['image_endpoint']}" if file_id else None,
+            'full_url': f"{config.BACKEND_URL}{item['image_endpoint']}" if file_id else None,
             'storage_url': image_url
         }
 
