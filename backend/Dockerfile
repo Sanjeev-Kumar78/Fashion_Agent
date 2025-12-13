@@ -30,4 +30,4 @@ EXPOSE 8000
 
 # Run the application with uvicorn
 # Use shell form to allow environment variable expansion
-CMD [ "uv", "run", "uvicorn", "app:app", "--host", "0.0.0.0", "--port", "${PORT:-8000}"]
+CMD ["sh", "-c", "uv run uvicorn app:app --host 0.0.0.0 --port ${PORT:-8000}"]
