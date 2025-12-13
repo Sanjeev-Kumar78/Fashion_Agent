@@ -1,0 +1,13 @@
+@import "tailwindcss";
+/* Small extra styles for NavBar */
+.nav-link {
+  @apply text-gray-600 hover:text-gray-900 transition-colors duration-150;
+}
+
+/* Fallback if Tailwind not processing @apply for this file: */
+.nav-link {
+  color: #4b5563; /* gray-600 */
+}
+.nav-link:hover {
+  color: #111827; /* gray-900 */
+}
