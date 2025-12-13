@@ -3,7 +3,6 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Sparkles, Shield, TrendingUp, Wand2, Upload } from "lucide-react";
 import OutfitGenerator from "./OutfitGenerator";
 import ItemUpload from "./ItemUpload";
-import NavBar from "./NavBar";
 import { cn } from "../lib/utils";
 
 interface TabButtonProps {
@@ -46,7 +45,6 @@ export default function Home() {
 
   return (
     <>
-      <NavBar />
       <div className="min-h-screen bg-gradient-to-br from-gray-950 via-gray-900 to-black relative overflow-hidden">
         {/* Grid pattern overlay */}
         <div className="absolute inset-0 bg-[linear-gradient(rgba(139,92,246,0.03)_1px,transparent_1px),linear-gradient(90deg,rgba(139,92,246,0.03)_1px,transparent_1px)] bg-[size:64px_64px] [mask-image:radial-gradient(ellipse_80%_50%_at_50%_50%,black,transparent)]" />

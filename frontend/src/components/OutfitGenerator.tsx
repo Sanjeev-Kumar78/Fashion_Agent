@@ -257,15 +257,33 @@ export default function OutfitGenerator({ userId }: OutfitGeneratorProps) {
                       animate={{ opacity: 1, scale: 1 }}
                       transition={{ delay: 0.5 + index * 0.1 }}
                       whileHover={{ y: -8, scale: 1.05 }}
-                      className="group relative bg-black/40 backdrop-blur-xl rounded-2xl p-4 border-2 border-white/10 hover:border-purple-500/50 transition-all duration-300 shadow-md hover:shadow-xl hover:shadow-purple-500/30"
+                      className="group relative bg-black/40 backdrop-blur-xl rounded-2xl overflow-hidden border-2 border-white/10 hover:border-purple-500/50 transition-all duration-300 shadow-md hover:shadow-xl hover:shadow-purple-500/30"
                     >
-                      {/* Item Image Placeholder */}
-                      <div className="aspect-square bg-white/5 rounded-xl mb-3 flex items-center justify-center overflow-hidden border border-white/10 group-hover:border-purple-400/50 transition-colors">
-                        <Shirt className="w-16 h-16 text-gray-600 group-hover:text-purple-400 transition-colors" />
+                      {/* Item Image */}
+                      <div className="aspect-square bg-white/5 flex items-center justify-center overflow-hidden border-b border-white/10 group-hover:border-purple-400/50 transition-colors">
+                        {item.image_data?.full_url ? (
+                          <img
+                            src={item.image_data.full_url}
+                            alt={item.meta.type}
+                            className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300"
+                            onError={(e) => {
+                              e.currentTarget.style.display = "none";
+                              e.currentTarget.nextElementSibling?.classList.remove(
+                                "hidden"
+                              );
+                            }}
+                          />
+                        ) : null}
+                        <Shirt
+                          className={cn(
+                            "w-16 h-16 text-gray-600 group-hover:text-purple-400 transition-colors",
+                            item.image_data?.full_url && "hidden"
+                          )}
+                        />
                       </div>
 
                       {/* Item Details */}
-                      <div className="space-y-2">
+                      <div className="p-4 space-y-2">
                         <h4 className="font-bold text-white text-sm">
                           {item.meta.type}
                         </h4>
@@ -295,7 +313,7 @@ export default function OutfitGenerator({ userId }: OutfitGeneratorProps) {
                       </div>
 
                       {/* Hover overlay */}
-                      <div className="absolute inset-0 bg-gradient-to-br from-purple-500/10 to-fuchsia-500/10 rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none" />
+                      <div className="absolute inset-0 bg-gradient-to-br from-purple-500/10 to-fuchsia-500/10 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none" />
                     </motion.div>
                   ))}
                 </div>

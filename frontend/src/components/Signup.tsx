@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   User,
@@ -8,6 +9,7 @@ import {
   CheckCircle,
   AlertCircle,
 } from "lucide-react";
+import { useAuth } from "../contexts/AuthContext";
 
 export default function Signup() {
   const [name, setName] = useState("");
@@ -17,6 +19,8 @@ export default function Signup() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState(false);
+  const { signup } = useAuth();
+  const navigate = useNavigate();
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -32,20 +36,10 @@ export default function Signup() {
 
     setLoading(true);
     try {
-      const res = await fetch("/api/auth/signup", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name, email, password }),
-      });
-
-      if (!res.ok) {
-        const body = await res.json().catch(() => ({}));
-        throw new Error(body?.message || "Sign up failed");
-      }
-
+      await signup(email, password, name);
       setSuccess(true);
       setTimeout(() => {
-        window.location.href = "/signin";
+        navigate("/dashboard");
       }, 1200);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Sign up failed");
@@ -96,15 +90,15 @@ export default function Signup() {
               <User className="w-5 h-5 text-white" />
             </div>
             <h1 className="text-2xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-purple-400 to-pink-400">
-              Join CAFÉ
+              Join FashionAI
             </h1>
           </div>
-          <a
-            href="/"
+          <Link
+            to="/"
             className="text-sm text-gray-400 hover:text-purple-400 transition-colors duration-200"
           >
             ← Home
-          </a>
+          </Link>
         </div>
 
         <form onSubmit={submit} className="space-y-4">
@@ -218,12 +212,12 @@ export default function Signup() {
 
         <p className="mt-6 text-center text-sm text-gray-400">
           Already have an account?{" "}
-          <a
-            href="/signin"
+          <Link
+            to="/signin"
             className="text-purple-400 hover:text-purple-300 font-medium hover:underline transition-colors duration-200"
           >
             Sign in
-          </a>
+          </Link>
         </p>
       </motion.div>
     </div>

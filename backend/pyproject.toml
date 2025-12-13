@@ -1,0 +1,24 @@
+[project]
+name = "cafe-backend"
+version = "1.0.0"
+description = "Context-Aware Fashion Engine (CAFE) - AI-powered fashion recommendation system"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi>=0.115.0",
+    "uvicorn>=0.30.0",
+    "python-multipart>=0.0.9",
+    "pymongo>=4.10.1",
+    "google-genai>=1.55.0",
+    "pillow>=11.0.0",
+    "numpy>=2.2.1",
+    "python-dotenv>=1.0.1",
+    "pydantic>=2.10.5",
+    "pydantic-settings>=2.7.1",
+    "requests>=2.32.3",
+    "beautifulsoup4>=4.12.3",
+    "pytrends>=4.9.2",
+    "apscheduler>=3.10.4",
+    "pyjwt>=2.10.1",
+    "bcrypt>=5.0.0",
+]

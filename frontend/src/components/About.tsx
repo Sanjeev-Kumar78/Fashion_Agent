@@ -1,11 +1,9 @@
 import { motion } from "framer-motion";
 import { Sparkles, Shield, TrendingUp } from "lucide-react";
-import NavBar from "./NavBar";
 
 export default function About() {
   return (
     <>
-      <NavBar />
       <div className="min-h-screen bg-linear-to-br from-slate-900 via-zinc-900 to-purple-950 text-gray-100 relative overflow-hidden">
         <div className="container mx-auto px-4 py-16 relative z-10">
           <motion.div

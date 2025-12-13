@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+  <defs>
+    <linearGradient id="g1" x1="0" x2="1">
+      <stop offset="0" stop-color="#6d28d9" />
+      <stop offset="1" stop-color="#f472b6" />
+    </linearGradient>
+    <linearGradient id="g2" x1="0" x2="1">
+      <stop offset="0" stop-color="#0f172a" />
+      <stop offset="1" stop-color="#111827" />
+    </linearGradient>
+  </defs>
+  <rect width="120" height="120" rx="18" fill="#0b1220" />
+  <!-- wardrobe frame -->
+  <rect x="12" y="18" width="96" height="70" rx="8" fill="url(#g2)" opacity="0.95" />
+  <!-- hanger rod -->
+  <rect x="20" y="30" width="80" height="4" rx="2" fill="#e6eef8" opacity="0.06" />
+  <!-- clothes: three stylized garments -->
+  <g transform="translate(0,4)">
+    <path d="M26 36c0-2 2-4 4-4h6v24H26z" fill="#bb86fc" opacity="0.9"/>
+    <path d="M46 32c0-3 2-6 6-6s6 3 6 6v28h-12z" fill="#7c3aed" opacity="0.95"/>
+    <path d="M70 36c0-2 2-4 4-4h6v24h-10z" fill="#c084fc" opacity="0.9"/>
+  </g>
+  <!-- circuit pattern on center garment to hint AI -->
+  <g stroke="#f3e8ff" stroke-width="1.5" fill="none" opacity="0.85">
+    <path d="M54 34v10" />
+    <path d="M54 44h6" />
+    <path d="M60 44v6" />
+    <circle cx="54" cy="34" r="1.6" fill="#fde68a" stroke="none"/>
+    <circle cx="60" cy="50" r="1.6" fill="#fde68a" stroke="none"/>
+  </g>
+  <!-- brand text -->
+  <g>
+    <text x="60" y="105" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-weight="700" font-size="10" fill="url(#g1)">FASHION AI</text>
+  </g>
+</svg>

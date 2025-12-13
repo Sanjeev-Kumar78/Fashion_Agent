@@ -1,0 +1,33 @@
+# FastAPI Framework
+fastapi>=0.115.0
+uvicorn>=0.30.0
+python-multipart>=0.0.9
+
+# Database
+pymongo>=4.10.1
+
+# Google AI (unified SDK)
+google-genai>=1.55.0
+
+# Image Processing
+pillow>=11.0.0
+numpy>=2.2.1
+
+# Configuration & Environment
+python-dotenv>=1.0.1
+pydantic>=2.10.5
+pydantic-settings>=2.7.1
+
+# Authentication
+pyjwt>=2.8.0
+bcrypt>=4.1.2
+
+# Web Scraping & Trend Analysis
+requests>=2.32.3
+beautifulsoup4>=4.12.3
+pytrends>=4.9.2
+
+# Task Scheduling (optional - for automated trend updates)
+apscheduler>=3.10.4
+
+
