@@ -45,6 +45,7 @@ export interface ClosetItem {
 
 export interface TrendVariable {
   variable_type: string;
+  type?: string; // Alias for variable_type
   value: string;
   confidence: number;
   description?: string;
@@ -78,4 +79,6 @@ export interface ClosetStats {
   items_by_category: { _id: string; count: number }[];
   most_worn: ClosetItem[];
   favorites_count: number;
+  avg_trend_score?: number;
+  most_worn_category?: string;
 }

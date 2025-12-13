@@ -64,30 +64,145 @@ class TrendScoreService:
             logger.error(f"Error calculating cosine similarity: {str(e)}")
             return 0.0
 
-    async def get_latest_trend_embedding(self) -> Optional[Dict[str, Any]]:
+    async def get_latest_trend_embedding(self, gender: Optional[str] = None) -> Optional[Dict[str, Any]]:
         """
-        Get the most recent trend document with embedding
+        Get the most recent trend document with embedding, optionally filtered by gender
+
+        Args:
+            gender: Optional gender filter ('male', 'female', 'unisex', 'all')
 
         Returns:
             Trend document with embedding
         """
         try:
+            query = {}
+            if gender and gender != "all":
+                query["gender"] = {"$in": [gender, "all"]}
+
             trend_doc = self.trends_collection.find_one(
-                {},
+                query,
                 sort=[("created_at", -1)]
             )
 
             if trend_doc and 'embedding' in trend_doc:
                 logger.info(
-                    f"Retrieved latest trend: {trend_doc.get('week_identifier')}")
+                    f"Retrieved latest trend: {trend_doc.get('week_identifier')} (gender: {trend_doc.get('gender', 'all')})")
                 return trend_doc
 
-            logger.warning("No trend document found with embedding")
+            logger.warning(
+                f"No trend document found with embedding for gender: {gender}")
             return None
 
         except Exception as e:
             logger.error(f"Error getting latest trend embedding: {str(e)}")
             return None
+
+    async def detect_closet_gender_profile(self, user_id: str) -> str:
+        """
+        Analyze user's closet to detect predominant gender style
+
+        Args:
+            user_id: User identifier
+
+        Returns:
+            Detected gender profile ('male', 'female', 'unisex', 'all')
+        """
+        try:
+            user_items = list(self.closet_collection.find(
+                {"user_id": user_id},
+                {"meta.type": 1, "meta.style": 1, "meta.fit": 1}
+            ))
+
+            if not user_items:
+                return "all"
+
+            # Analyze item characteristics
+            male_indicators = 0
+            female_indicators = 0
+
+            male_keywords = ["suit", "tie", "tuxedo",
+                             "blazer", "oxford", "loafer", "cargo", "bomber"]
+            female_keywords = ["dress", "skirt", "heel", "blouse",
+                               "handbag", "clutch", "stiletto", "lehenga", "saree"]
+
+            for item in user_items:
+                item_type = item.get("meta", {}).get("type", "").lower()
+                item_style = item.get("meta", {}).get("style", "").lower()
+                item_fit = item.get("meta", {}).get("fit", "").lower()
+
+                combined_text = f"{item_type} {item_style} {item_fit}"
+
+                if any(kw in combined_text for kw in male_keywords):
+                    male_indicators += 1
+                if any(kw in combined_text for kw in female_keywords):
+                    female_indicators += 1
+
+            # Determine profile
+            total_indicators = male_indicators + female_indicators
+            if total_indicators == 0:
+                return "all"
+
+            male_ratio = male_indicators / total_indicators
+            female_ratio = female_indicators / total_indicators
+
+            # If mixed or unclear, return 'all' to get both trends
+            if abs(male_ratio - female_ratio) < 0.3:
+                return "all"
+            elif male_ratio > 0.6:
+                return "male"
+            elif female_ratio > 0.6:
+                return "female"
+            else:
+                return "all"
+
+        except Exception as e:
+            logger.error(f"Error detecting closet gender profile: {str(e)}")
+            return "all"
+
+    async def get_multi_gender_trends(self) -> List[Dict[str, Any]]:
+        """
+        Get trends for both male and female categories
+
+        Returns:
+            List of trend documents with embeddings for different genders
+        """
+        try:
+            trends = []
+
+            # Get male trends
+            male_trend = self.trends_collection.find_one(
+                {"gender": {"$in": ["male", "all"]}},
+                sort=[("created_at", -1)]
+            )
+            if male_trend and 'embedding' in male_trend:
+                male_trend['target_gender'] = 'male'
+                trends.append(male_trend)
+
+            # Get female trends
+            female_trend = self.trends_collection.find_one(
+                {"gender": {"$in": ["female", "all"]}},
+                sort=[("created_at", -1)]
+            )
+            if female_trend and 'embedding' in female_trend:
+                female_trend['target_gender'] = 'female'
+                trends.append(female_trend)
+
+            # Get unisex trends
+            unisex_trend = self.trends_collection.find_one(
+                {"gender": "unisex"},
+                sort=[("created_at", -1)]
+            )
+            if unisex_trend and 'embedding' in unisex_trend:
+                unisex_trend['target_gender'] = 'unisex'
+                trends.append(unisex_trend)
+
+            logger.info(
+                f"Retrieved {len(trends)} trend categories for matching")
+            return trends
+
+        except Exception as e:
+            logger.error(f"Error getting multi-gender trends: {str(e)}")
+            return []
 
     async def calculate_item_trend_score(
         self,
@@ -109,6 +224,7 @@ class TrendScoreService:
     async def update_all_user_items(self, user_id: str) -> Dict[str, Any]:
         """
         Update trend scores for all items of a specific user
+        Intelligently matches trends based on closet gender characteristics
 
         Args:
             user_id: User identifier
@@ -117,22 +233,16 @@ class TrendScoreService:
             Update statistics
         """
         try:
-            # Get latest trend
-            trend_doc = await self.get_latest_trend_embedding()
+            logger.info(f"Starting smart trend update for user {user_id}")
 
-            if not trend_doc:
-                logger.warning("No trend data available for scoring")
-                return {
-                    "status": "no_trends",
-                    "updated_count": 0
-                }
-
-            trend_embedding = trend_doc['embedding']
+            # Detect user's closet gender profile
+            closet_gender = await self.detect_closet_gender_profile(user_id)
+            logger.info(f"Detected closet gender profile: {closet_gender}")
 
             # Get all user items
             user_items = list(self.closet_collection.find(
                 {"user_id": user_id},
-                {"item_id": 1, "embedding": 1}
+                {"item_id": 1, "embedding": 1, "meta": 1}
             ))
 
             if not user_items:
@@ -142,6 +252,28 @@ class TrendScoreService:
                     "updated_count": 0
                 }
 
+            # Get trends for detected gender (or both if 'all')
+            if closet_gender == "all":
+                # Get multiple gender trends for smart matching
+                trends = await self.get_multi_gender_trends()
+                if not trends:
+                    logger.warning("No trend data available for scoring")
+                    return {
+                        "status": "no_trends",
+                        "updated_count": 0
+                    }
+            else:
+                # Get specific gender trend
+                trend_doc = await self.get_latest_trend_embedding(closet_gender)
+                if not trend_doc:
+                    logger.warning(
+                        f"No trend data available for gender: {closet_gender}")
+                    return {
+                        "status": "no_trends",
+                        "updated_count": 0
+                    }
+                trends = [trend_doc]
+
             # Calculate and update scores
             updated_count = 0
             high_score_items = []
@@ -150,20 +282,29 @@ class TrendScoreService:
                 if 'embedding' not in item:
                     continue
 
-                # Calculate trend score
-                trend_score = await self.calculate_item_trend_score(
-                    item['embedding'],
-                    trend_embedding
-                )
+                # Calculate best trend score across all available trends
+                best_score = 0.0
+                best_trend_gender = "unknown"
+
+                for trend in trends:
+                    trend_embedding = trend['embedding']
+                    score = await self.calculate_item_trend_score(
+                        item['embedding'],
+                        trend_embedding
+                    )
+                    if score > best_score:
+                        best_score = score
+                        best_trend_gender = trend.get(
+                            'target_gender', trend.get('gender', 'all'))
 
                 # Update in database
                 result = self.closet_collection.update_one(
                     {"item_id": item['item_id']},
                     {
                         "$set": {
-                            "current_trend_score": trend_score,
+                            "current_trend_score": best_score,
+                            "matched_trend_gender": best_trend_gender,
                             "last_trend_update": datetime.utcnow(),
-                            "trend_source": trend_doc['week_identifier']
                         }
                     }
                 )
@@ -171,22 +312,25 @@ class TrendScoreService:
                 if result.modified_count > 0:
                     updated_count += 1
 
-                # Track high-scoring items (trending items)
-                if trend_score > 0.7:
-                    high_score_items.append({
-                        "item_id": item['item_id'],
-                        "score": trend_score
-                    })
+                    # Track high-scoring items
+                    if best_score >= 0.7:
+                        high_score_items.append({
+                            "item_id": item['item_id'],
+                            "trend_score": best_score,
+                            "matched_gender": best_trend_gender
+                        })
 
+            trend_info = f"{closet_gender} (matched across {len(trends)} trend categories)"
             logger.info(
-                f"Updated {updated_count} items for user {user_id}. {len(high_score_items)} high-scoring items.")
+                f"Updated {updated_count} items for user {user_id}. {len(high_score_items)} high-scoring items. Closet profile: {trend_info}")
 
             return {
                 "status": "success",
                 "user_id": user_id,
                 "updated_count": updated_count,
+                "closet_gender_profile": closet_gender,
+                "trends_used": len(trends),
                 "high_score_items": high_score_items,
-                "trend_week": trend_doc['week_identifier'],
                 "timestamp": datetime.utcnow().isoformat()
             }
 

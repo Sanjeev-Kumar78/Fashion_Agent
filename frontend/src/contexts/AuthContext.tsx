@@ -1,10 +1,4 @@
-import {
-  createContext,
-  useContext,
-  useState,
-  useEffect,
-  type ReactNode,
-} from "react";
+import { createContext, useState, useEffect, type ReactNode } from "react";
 import localforage from "localforage";
 import { API_BASE_URL, API_ENDPOINTS } from "../config/api";
 
@@ -12,6 +6,7 @@ interface User {
   id: string;
   email: string;
   name: string;
+  gender?: string;
 }
 
 interface AuthContextType {
@@ -24,6 +19,9 @@ interface AuthContextType {
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
+
+// Export context for the hook
+export { AuthContext };
 
 // Storage keys
 const USER_STORAGE_KEY = "fashion_agent_user";
@@ -160,12 +158,4 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
-}
-
-export function useAuth() {
-  const context = useContext(AuthContext);
-  if (context === undefined) {
-    throw new Error("useAuth must be used within an AuthProvider");
-  }
-  return context;
 }

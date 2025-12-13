@@ -82,7 +82,7 @@ export default function OutfitGenerator({ userId }: OutfitGeneratorProps) {
         className="bg-black/40 backdrop-blur-xl rounded-3xl shadow-2xl shadow-purple-500/10 p-8 md:p-10 border border-white/10"
       >
         <div className="flex items-center gap-3 mb-8">
-          <div className="p-3 bg-gradient-to-br from-purple-500 to-pink-600 rounded-2xl shadow-lg shadow-purple-500/50">
+          <div className="p-3 bg-linear-to-br from-purple-500 to-pink-600 rounded-2xl shadow-lg shadow-purple-500/50">
             <ShoppingBag className="h-6 w-6 text-white" />
           </div>
           <h2 className="text-3xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-purple-400 to-pink-400">
@@ -92,7 +92,7 @@ export default function OutfitGenerator({ userId }: OutfitGeneratorProps) {
 
         {/* Occasion Selection */}
         <div className="mb-8">
-          <label className="block text-sm font-semibold text-gray-300 mb-4 flex items-center gap-2">
+          <label className="text-sm font-semibold text-gray-300 mb-4 flex items-center gap-2">
             <Calendar className="h-4 w-4" />
             Select Occasion
           </label>
@@ -106,14 +106,14 @@ export default function OutfitGenerator({ userId }: OutfitGeneratorProps) {
                 className={cn(
                   "group relative px-4 py-4 rounded-xl border-2 transition-all duration-300",
                   occasion === occ
-                    ? "border-purple-500 bg-gradient-to-br from-purple-500/20 to-pink-500/20 shadow-lg shadow-purple-500/30"
+                    ? "border-purple-500 bg-linear-to-br from-purple-500/20 to-pink-500/20 shadow-lg shadow-purple-500/30"
                     : "border-white/10 hover:border-purple-400/50 hover:bg-white/5"
                 )}
               >
                 {occasion === occ && (
                   <motion.div
                     layoutId="selectedOccasion"
-                    className="absolute inset-0 bg-gradient-to-br from-purple-500/10 to-pink-500/10 rounded-xl"
+                    className="absolute inset-0 bg-linear-to-br from-purple-500/10 to-pink-500/10 rounded-xl"
                     transition={{ type: "spring", bounce: 0.2, duration: 0.6 }}
                   />
                 )}
@@ -214,7 +214,7 @@ export default function OutfitGenerator({ userId }: OutfitGeneratorProps) {
                   transition={{ delay: 0.2 }}
                   className="flex items-center gap-3 mb-6"
                 >
-                  <div className="p-2 bg-gradient-to-br from-purple-500 to-fuchsia-600 rounded-xl shadow-lg shadow-purple-500/40">
+                  <div className="p-2 bg-linear-to-br from-purple-500 to-fuchsia-600 rounded-xl shadow-lg shadow-purple-500/40">
                     <Sparkles className="h-5 w-5 text-white" />
                   </div>
                   <h3 className="text-2xl font-bold bg-gradient-to-r from-purple-400 to-pink-400 bg-clip-text text-transparent">
@@ -313,7 +313,7 @@ export default function OutfitGenerator({ userId }: OutfitGeneratorProps) {
                       </div>
 
                       {/* Hover overlay */}
-                      <div className="absolute inset-0 bg-gradient-to-br from-purple-500/10 to-fuchsia-500/10 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none" />
+                      <div className="absolute inset-0 bg-linear-to-br from-purple-500/10 to-fuchsia-500/10 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none" />
                     </motion.div>
                   ))}
                 </div>

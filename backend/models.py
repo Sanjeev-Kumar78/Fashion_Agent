@@ -88,6 +88,8 @@ class TrendVariable(BaseModel):
                               description="Confidence score from AI analysis")
     description: Optional[str] = Field(
         None, description="Detailed description")
+    gender: Optional[str] = Field(
+        None, description="Target gender: 'male', 'female', 'unisex', 'all'")
 
 
 class GlobalTrend(BaseModel):

@@ -198,7 +198,7 @@ class ClosetService:
         item['image_data'] = {
             'file_id': file_id,
             'url': item['image_endpoint'],
-            'full_url': f"http://localhost:{config.PORT}{item['image_endpoint']}" if file_id else None,
+            'full_url': f"{config.BACKEND_URL}{item['image_endpoint']}" if file_id else None,
             'storage_url': image_url
         }
 
@@ -238,12 +238,15 @@ class ClosetService:
             )
 
             # Convert ObjectId to string and enrich with image data
+            enriched_items = []
             for item in items:
                 item['_id'] = str(item['_id'])
-                item = self._enrich_item_with_image_data(item)
+                enriched_item = self._enrich_item_with_image_data(item)
+                enriched_items.append(enriched_item)
 
-            logger.info(f"Retrieved {len(items)} items for user {user_id}")
-            return items
+            logger.info(
+                f"Retrieved {len(enriched_items)} items for user {user_id}")
+            return enriched_items
 
         except Exception as e:
             logger.error(f"Error getting user closet: {str(e)}")

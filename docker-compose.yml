@@ -1,0 +1,95 @@
+# Docker Compose configuration for Fashion Agent
+# Orchestrates backend, frontend, and MongoDB services
+
+version: "3.8"
+
+services:
+  # MongoDB Database
+  mongodb:
+    image: mongo:7.0
+    container_name: fashion-agent-mongodb
+    restart: unless-stopped
+    ports:
+      - "27017:27017"
+    environment:
+      - MONGO_INITDB_DATABASE=fashion_cafe
+    volumes:
+      - mongodb_data:/data/db
+    networks:
+      - fashion-network
+
+  # Backend Service
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: fashion-agent-backend
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    environment:
+      # Server Configuration
+      - HOST=0.0.0.0
+      - PORT=8000
+      - BACKEND_URL=http://backend:8000
+      - CORS_ORIGINS=http://localhost:3000,http://localhost:5173,http://localhost:5174
+
+      # MongoDB Configuration
+      - MONGODB_URI=mongodb://mongodb:27017/
+      - MONGODB_DB_NAME=fashion_cafe
+
+      # Google Gemini API (set these in .env file)
+      - GOOGLE_API_KEY=${GOOGLE_API_KEY}
+      - GEMINI_MODEL=${GEMINI_MODEL:-gemini-2.5-flash}
+      - GEMINI_VISION_MODEL=${GEMINI_VISION_MODEL:-gemini-2.5-flash}
+      - GEMINI_EMBEDDING_MODEL=${GEMINI_EMBEDDING_MODEL:-text-embedding-004}
+
+      # Vector Search Configuration
+      - VECTOR_DIMENSIONS=${VECTOR_DIMENSIONS:-768}
+
+      # Trend Analysis Configuration
+      - MAX_TREND_KEYWORDS=${MAX_TREND_KEYWORDS:-20}
+      - TOP_TREND_VARIABLES=${TOP_TREND_VARIABLES:-10}
+
+      # JWT Configuration
+      - JWT_SECRET_KEY=${JWT_SECRET_KEY}
+    depends_on:
+      mongodb:
+        condition: service_healthy
+    networks:
+      - fashion-network
+    healthcheck:
+      test: curl -f http://localhost:8000/health || exit 1
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+  # Frontend Service
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        - VITE_API_URL=http://backend:8000
+    container_name: fashion-agent-frontend
+    restart: unless-stopped
+    ports:
+      - "3000:80"
+    depends_on:
+      - backend
+    networks:
+      - fashion-network
+    healthcheck:
+      test: wget --no-verbose --tries=1 --spider http://localhost:80/health || exit 1
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+networks:
+  fashion-network:
+    driver: bridge
+
+volumes:
+  mongodb_data:
+    driver: local

@@ -9,11 +9,10 @@ import Dashboard from "./components/Dashboard";
 import MyCloset from "./components/MyCloset";
 import ItemDetail from "./components/ItemDetail";
 import ItemUpload from "./components/ItemUpload";
-import OutfitGenerator from "./components/OutfitGenerator";
+import OutfitGeneratorPage from "./components/OutfitGeneratorPage";
+import Contact from "./components/contact";
 import TrendsDashboard from "./components/TrendsDashboard";
 import About from "./components/About";
-import Contact from "./components/Contact";
-import { useAuth } from "./contexts/AuthContext";
 
 // Layout wrapper for pages with NavBar
 function AppLayout({ children }: { children: React.ReactNode }) {
@@ -22,16 +21,6 @@ function AppLayout({ children }: { children: React.ReactNode }) {
       <NavBar />
       <main>{children}</main>
     </>
-  );
-}
-
-// Wrapper for OutfitGenerator to pass userId
-function OutfitGeneratorPage() {
-  const { user } = useAuth();
-  return (
-    <div className="min-h-screen bg-gradient-to-br from-black via-purple-950/20 to-black py-12 px-4">
-      {user && <OutfitGenerator userId={user.id} />}
-    </div>
   );
 }
 

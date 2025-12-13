@@ -1,5 +1,6 @@
 import { useState, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import { useNavigate } from "react-router-dom";
 import {
   Upload,
   CheckCircle,
@@ -10,49 +11,69 @@ import {
   Info,
 } from "lucide-react";
 import { closetAPI } from "../services/api";
+import { useAuth } from "../hooks/useAuth";
 import { cn } from "../lib/utils";
 
 interface ItemUploadProps {
-  userId: string;
+  userId?: string;
   onUploadSuccess?: () => void;
 }
 
 export default function ItemUpload({
-  userId,
+  userId: userIdProp,
   onUploadSuccess,
 }: ItemUploadProps) {
+  const { user } = useAuth();
+  const navigate = useNavigate();
+  const userId = userIdProp || user?.id || "";
   const [uploading, setUploading] = useState(false);
   const [dragActive, setDragActive] = useState(false);
   const [success, setSuccess] = useState(false);
   const [error, setError] = useState("");
 
-  const handleUpload = async (file: File) => {
-    // Validate file
-    if (!file.type.startsWith("image/")) {
-      setError("Please upload an image file");
-      return;
-    }
+  const handleUpload = useCallback(
+    async (file: File) => {
+      // Validate file
+      if (!file.type.startsWith("image/")) {
+        setError("Please upload an image file");
+        return;
+      }
 
-    if (file.size > 10 * 1024 * 1024) {
-      setError("File size must be less than 10MB");
-      return;
-    }
+      if (file.size > 10 * 1024 * 1024) {
+        setError("File size must be less than 10MB");
+        return;
+      }
 
-    setUploading(true);
-    setError("");
-    setSuccess(false);
+      setUploading(true);
+      setError("");
+      setSuccess(false);
 
-    try {
-      await closetAPI.uploadItem(userId, file);
-      setSuccess(true);
-      setTimeout(() => setSuccess(false), 3000);
-      onUploadSuccess?.();
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Upload failed");
-    } finally {
-      setUploading(false);
-    }
-  };
+      try {
+        if (!userId) {
+          setError("Please log in to upload items");
+          return;
+        }
+
+        await closetAPI.uploadItem(userId, file);
+        setSuccess(true);
+
+        // Call the callback if provided
+        if (onUploadSuccess) {
+          onUploadSuccess();
+        } else {
+          // Otherwise navigate to closet after a short delay
+          setTimeout(() => {
+            navigate("/closet", { state: { refresh: true } });
+          }, 1500);
+        }
+      } catch (err) {
+        setError(err instanceof Error ? err.message : "Upload failed");
+      } finally {
+        setUploading(false);
+      }
+    },
+    [userId, onUploadSuccess, navigate]
+  );
 
   const handleDrag = useCallback((e: React.DragEvent) => {
     e.preventDefault();
@@ -64,15 +85,18 @@ export default function ItemUpload({
     }
   }, []);
 
-  const handleDrop = useCallback((e: React.DragEvent) => {
-    e.preventDefault();
-    e.stopPropagation();
-    setDragActive(false);
+  const handleDrop = useCallback(
+    (e: React.DragEvent) => {
+      e.preventDefault();
+      e.stopPropagation();
+      setDragActive(false);
 
-    if (e.dataTransfer.files && e.dataTransfer.files[0]) {
-      handleUpload(e.dataTransfer.files[0]);
-    }
-  }, []);
+      if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+        handleUpload(e.dataTransfer.files[0]);
+      }
+    },
+    [handleUpload]
+  );
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     e.preventDefault();
@@ -89,7 +113,7 @@ export default function ItemUpload({
         className="bg-black/40 backdrop-blur-xl rounded-3xl shadow-2xl shadow-purple-500/10 p-8 md:p-10 border border-white/10"
       >
         <div className="flex items-center gap-3 mb-8">
-          <div className="p-3 bg-gradient-to-br from-purple-500 to-fuchsia-600 rounded-2xl shadow-lg shadow-purple-500/40">
+          <div className="p-3 bg-linear-to-br from-purple-500 to-fuchsia-600 rounded-2xl shadow-lg shadow-purple-500/40">
             <Upload className="h-6 w-6 text-white" />
           </div>
           <h2 className="text-3xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-purple-400 to-pink-400">
@@ -120,7 +144,7 @@ export default function ItemUpload({
             className={cn(
               "group relative flex flex-col items-center justify-center w-full h-72 border-3 border-dashed rounded-2xl cursor-pointer transition-all duration-300",
               dragActive
-                ? "border-purple-500 bg-gradient-to-br from-purple-500/20 to-fuchsia-500/20 scale-105"
+                ? "border-purple-500 bg-linear-to-br from-purple-500/20 to-fuchsia-500/20 scale-105"
                 : "border-white/20 bg-black/20 hover:border-purple-400 hover:from-purple-500/10 hover:to-fuchsia-500/10",
               uploading && "opacity-50 cursor-not-allowed"
             )}
@@ -180,7 +204,7 @@ export default function ItemUpload({
                       }}
                       className="relative mb-4"
                     >
-                      <div className="p-4 bg-gradient-to-br from-purple-500/20 to-fuchsia-500/20 rounded-2xl group-hover:from-purple-500/30 group-hover:to-fuchsia-500/30 transition-colors border border-white/10">
+                      <div className="p-4 bg-linear-to-br from-purple-500/20 to-fuchsia-500/20 rounded-2xl group-hover:from-purple-500/30 group-hover:to-fuchsia-500/30 transition-colors border border-white/10">
                         <Upload className="w-12 h-12 text-purple-400 group-hover:text-purple-300 transition-colors" />
                       </div>
                       <motion.div
@@ -265,7 +289,7 @@ export default function ItemUpload({
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.3 }}
-          className="mt-6 bg-gradient-to-br from-blue-500/10 to-purple-500/10 border-2 border-blue-500/30 rounded-2xl p-6 shadow-sm backdrop-blur-sm"
+          className="mt-6 bg-linear-to-br from-blue-500/10 to-purple-500/10 border-2 border-blue-500/30 rounded-2xl p-6 shadow-sm backdrop-blur-sm"
         >
           <h3 className="font-bold text-blue-300 mb-3 flex items-center gap-2">
             <Info className="h-5 w-5" />

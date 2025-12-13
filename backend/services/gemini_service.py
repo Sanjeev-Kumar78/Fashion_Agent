@@ -187,6 +187,90 @@ Return ONLY the JSON object."""
             logger.error(f"Error analyzing fashion trends: {str(e)}")
             raise
 
+    async def analyze_indian_fashion_trends(
+        self,
+        context: str,
+        shopping_trends: List[Dict[str, Any]],
+        articles: List[Dict[str, Any]],
+        keywords: List[str]
+    ) -> Dict[str, Any]:
+        """
+        Analyze Indian fashion market trends using text-based analysis
+
+        Args:
+            context: Formatted context with all trend data
+            shopping_trends: Trending items from Indian e-commerce
+            articles: Fashion articles from Indian sources
+            keywords: Extracted fashion keywords
+
+        Returns:
+            Dictionary with Indian fashion trend analysis
+        """
+        try:
+            prompt = f"""{context}
+
+As an expert in Indian fashion market trends, analyze this data and extract the top {config.TOP_TREND_VARIABLES} dominant fashion trends.
+
+Focus specifically on Indian fashion context:
+1. **Ethnic Wear**: Traditional clothing trends (Anarkali, Kurta, Saree, Lehenga, etc.)
+2. **Fusion Style**: Indo-Western combinations and contemporary adaptations
+3. **Fabrics & Textiles**: Handloom, Khadi, Banarasi, Chanderi, regional textiles
+4. **Embellishments**: Traditional embroidery, Mirror work, Zari, Chikankari, etc.
+5. **Accessories**: Oxidized jewelry, Juttis, Kolhapuri sandals, ethnic accessories
+6. **Occasions**: Wedding, Festive (Diwali/Eid), Casual, Office, Party wear
+7. **Cultural Influences**: Regional styles, Bollywood influence, sustainable fashion movement
+8. **Colors & Patterns**: Popular color palettes, traditional prints (Bandhani, Ikat, Block prints)
+
+Return a JSON object with this structure:
+{{
+  "trend_variables": [
+    {{
+      "variable_type": "Ethnic Wear/Fusion Style/Fabric/Embellishment/Accessory/Occasion/Color/Pattern",
+      "value": "Specific trend (e.g., 'Anarkali Suits', 'Indo-Western Fusion', 'Handloom Sarees')",
+      "confidence": 0.7-0.95,
+      "description": "Why this is trending in Indian market",
+      "market": "Indian"
+    }}
+  ],
+  "overall_summary": "Comprehensive summary of Indian fashion trends, including ethnic wear, fusion styles, and cultural influences",
+  "keywords": ["top", "Indian", "fashion", "keywords"],
+  "market": "Indian",
+  "shopping_sources": ["Myntra", "AJIO", "Nykaa Fashion"],
+  "article_sources": ["Vogue India", "Grazia", "Fashion News"]
+}}
+
+Return ONLY the JSON object."""
+
+            response = self.client.models.generate_content(
+                model=self.text_model,
+                contents=prompt,
+                config=types.GenerateContentConfig(
+                    temperature=0.4,
+                    response_mime_type='application/json',
+                    max_output_tokens=2000
+                )
+            )
+
+            trend_data = json.loads(response.text)
+
+            # Ensure market is set
+            trend_data['market'] = 'Indian'
+
+            logger.info(
+                f"Successfully analyzed Indian fashion trends: {len(trend_data.get('trend_variables', []))} variables"
+            )
+            return trend_data
+
+        except Exception as e:
+            logger.error(f"Error analyzing Indian fashion trends: {str(e)}")
+            # Return empty structure on error
+            return {
+                "trend_variables": [],
+                "overall_summary": "",
+                "keywords": keywords[:config.MAX_TREND_KEYWORDS] if keywords else [],
+                "market": "Indian"
+            }
+
     async def generate_outfit_styling(
         self,
         selected_items: List[Dict[str, Any]],

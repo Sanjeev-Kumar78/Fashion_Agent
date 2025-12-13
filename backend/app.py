@@ -60,10 +60,12 @@ app = FastAPI(
 )
 
 # CORS middleware for frontend
+allowed_origins = config.CORS_ORIGINS.split(",") if isinstance(
+    config.CORS_ORIGINS, str) else config.CORS_ORIGINS
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173",
-                   "http://localhost:3000", "http://localhost:5174"],
+    allow_origins=allowed_origins,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -388,13 +390,17 @@ async def search_closet_items(
 # ============================================================================
 
 @app.post("/api/trends/update")
-async def trigger_trend_update():
+async def trigger_trend_update(
+    gender: Optional[str] = Query(
+        "all", description="Filter trends by gender: 'male', 'female', 'unisex', 'all'")
+):
     """
     Manually trigger trend watcher job (normally runs on schedule)
     This collects, analyzes, and stores current fashion trends
+    Gender-specific trends provide better personalized recommendations
     """
     try:
-        result = await trend_watcher.run_trend_watcher_job()
+        result = await trend_watcher.run_trend_watcher_job(gender=gender)
         return result
 
     except Exception as e:
@@ -403,10 +409,13 @@ async def trigger_trend_update():
 
 
 @app.get("/api/trends/current")
-async def get_current_trends():
-    """Get the most recent trend analysis"""
+async def get_current_trends(
+    gender: Optional[str] = Query(
+        None, description="Filter trends by gender: 'male', 'female', 'unisex', 'all'")
+):
+    """Get the most recent trend analysis, optionally filtered by gender"""
     try:
-        trends = await trend_watcher.get_current_trends()
+        trends = await trend_watcher.get_current_trends(gender=gender)
 
         if not trends:
             raise HTTPException(status_code=404, detail="No trends available")

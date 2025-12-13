@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import {
   Shirt,
   Search,
@@ -11,14 +11,14 @@ import {
   Upload,
   AlertCircle,
 } from "lucide-react";
-import { useAuth } from "../contexts/AuthContext";
+import { useAuth } from "../hooks/useAuth";
 import { closetAPI } from "../services/api";
-import { API_BASE_URL } from "../config/api";
 import type { ClosetItem } from "../types";
 import { cn } from "../lib/utils";
 
 export default function MyCloset() {
   const { user } = useAuth();
+  const location = useLocation();
   const [items, setItems] = useState<ClosetItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState("");
@@ -29,7 +29,8 @@ export default function MyCloset() {
     if (user) {
       loadItems();
     }
-  }, [user, filterType]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user, filterType, location.state]);
 
   const loadItems = async () => {
     if (!user) return;
@@ -80,7 +81,7 @@ export default function MyCloset() {
   const filteredItems = items;
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-black via-purple-950/20 to-black">
+    <div className="min-h-screen bg-linear-to-br from-black via-purple-950/20 to-black">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
         {/* Header */}
         <motion.div

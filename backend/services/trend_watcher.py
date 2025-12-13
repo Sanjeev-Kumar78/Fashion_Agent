@@ -4,7 +4,7 @@ Frequency: Weekly/Monthly Background Job
 """
 import asyncio
 from datetime import datetime, timedelta
-from typing import List, Dict, Any
+from typing import List, Dict, Any, Optional
 import uuid
 import logging
 import requests
@@ -133,7 +133,8 @@ class TrendWatcher:
     async def analyze_trends_with_gemini(
         self,
         trend_images: List[bytes],
-        keywords: List[str]
+        keywords: List[str],
+        gender: str = "all"
     ) -> Dict[str, Any]:
         """
         Use Gemini to analyze collected trend data
@@ -141,6 +142,7 @@ class TrendWatcher:
         Args:
             trend_images: List of trend images
             keywords: List of trending keywords
+            gender: Target gender for trends ('male', 'female', 'unisex', 'all')
 
         Returns:
             Analyzed trend data
@@ -148,7 +150,7 @@ class TrendWatcher:
         try:
             if not trend_images and not keywords:
                 logger.warning("No trend data to analyze")
-                return {"trend_variables": [], "overall_summary": "", "keywords": []}
+                return {"trend_variables": [], "overall_summary": "", "keywords": [], "gender": gender}
 
             # If no images, create a text-only analysis
             if not trend_images:
@@ -157,7 +159,8 @@ class TrendWatcher:
                 trend_data = {
                     "trend_variables": [],
                     "overall_summary": f"Trending keywords: {keyword_text}",
-                    "keywords": keywords[:config.MAX_TREND_KEYWORDS]
+                    "keywords": keywords[:config.MAX_TREND_KEYWORDS],
+                    "gender": gender
                 }
 
                 # Generate trend variables from keywords using pattern matching
@@ -184,22 +187,28 @@ class TrendWatcher:
                         "variable_type": variable_type,
                         "value": keyword,
                         "confidence": 0.75,
-                        "description": f"Trending: {keyword}"
+                        "description": f"Trending: {keyword}",
+                        "gender": gender
                     })
             else:
                 # Use Gemini Vision for image + text analysis
                 trend_data = await gemini_service.analyze_fashion_trends(trend_images, keywords)
+                # Add gender to all trend variables
+                for variable in trend_data.get("trend_variables", []):
+                    variable["gender"] = gender
+                trend_data["gender"] = gender
 
             return trend_data
 
         except Exception as e:
             logger.error(f"Error analyzing trends with Gemini: {str(e)}")
-            return {"trend_variables": [], "overall_summary": "", "keywords": []}
+            return {"trend_variables": [], "overall_summary": "", "keywords": [], "gender": gender}
 
     async def store_trend_document(
         self,
         trend_data: Dict[str, Any],
-        sources: List[str]
+        sources: List[str],
+        gender: str = "all"
     ) -> str:
         """
         Store analyzed trends in MongoDB with vector embedding
@@ -207,6 +216,7 @@ class TrendWatcher:
         Args:
             trend_data: Analyzed trend data from Gemini
             sources: List of data sources
+            gender: Target gender for trends
 
         Returns:
             Trend document ID
@@ -216,7 +226,7 @@ class TrendWatcher:
             now = datetime.utcnow()
             week_num = now.isocalendar()[1]
             year = now.year
-            week_identifier = f"week_{week_num}_{year}"
+            week_identifier = f"week_{week_num}_{year}_{gender}"
 
             # Create trend summary for embedding
             trend_summary = f"{trend_data.get('overall_summary', '')} "
@@ -234,6 +244,7 @@ class TrendWatcher:
             trend_doc = {
                 "trend_id": trend_id,
                 "week_identifier": week_identifier,
+                "gender": gender,
                 "sources": sources,
                 "keywords": trend_data.get('keywords', []),
                 "trend_variables": trend_data.get('trend_variables', []),
@@ -251,22 +262,26 @@ class TrendWatcher:
                 upsert=True
             )
 
-            logger.info(f"Stored trend document: {trend_id}")
+            logger.info(
+                f"Stored trend document: {trend_id} (gender: {gender})")
             return trend_id
 
         except Exception as e:
             logger.error(f"Error storing trend document: {str(e)}")
             raise
 
-    async def run_trend_watcher_job(self) -> Dict[str, Any]:
+    async def run_trend_watcher_job(self, gender: str = "all") -> Dict[str, Any]:
         """
         Main job: Collect, analyze, and store fashion trends
+
+        Args:
+            gender: Target gender for trends ('male', 'female', 'unisex', 'all')
 
         Returns:
             Job result with trend document ID
         """
         try:
-            logger.info("Starting Trend Watcher job...")
+            logger.info(f"Starting Trend Watcher job for gender: {gender}...")
 
             # Step 1: Data Collection
             logger.info("Step 1: Collecting trend data from multiple sources")
@@ -280,25 +295,28 @@ class TrendWatcher:
             logger.info(
                 f"Collected {len(all_keywords)} unique keywords and {len(pinterest_images)} images")
 
-            # Step 2: Gemini Analysis
-            logger.info("Step 2: Analyzing trends with Gemini")
-            trend_data = await self.analyze_trends_with_gemini(pinterest_images, all_keywords)
+            # Step 2: Gemini Analysis with Gender Context
+            logger.info(
+                f"Step 2: Analyzing trends with Gemini (gender: {gender})")
+            trend_data = await self.analyze_trends_with_gemini(
+                pinterest_images, all_keywords, gender=gender)
 
             # Step 3: Store in MongoDB
             logger.info("Step 3: Storing trend document in MongoDB")
             sources = ["Google Trends", "Pinterest", "Fashion Retailers"]
-            trend_id = await self.store_trend_document(trend_data, sources)
+            trend_id = await self.store_trend_document(trend_data, sources, gender=gender)
 
             result = {
                 "status": "success",
                 "trend_id": trend_id,
+                "gender": gender,
                 "variables_count": len(trend_data.get('trend_variables', [])),
                 "keywords_count": len(all_keywords),
                 "timestamp": datetime.utcnow().isoformat()
             }
 
             logger.info(
-                f"Trend Watcher job completed successfully: {trend_id}")
+                f"Trend Watcher job completed successfully: {trend_id} (gender: {gender})")
             return result
 
         except Exception as e:
@@ -306,25 +324,89 @@ class TrendWatcher:
             return {
                 "status": "error",
                 "error": str(e),
+                "gender": gender,
                 "timestamp": datetime.utcnow().isoformat()
             }
 
-    async def get_current_trends(self) -> Dict[str, Any]:
+    async def get_current_trends(self, gender: Optional[str] = None) -> Dict[str, Any]:
         """
-        Get the most recent trend document
+        Get the most recent trend documents for both male and female,
+        or filtered by specific gender
+
+        Args:
+            gender: Filter by gender ('male', 'female', 'unisex', 'all')
 
         Returns:
-            Current trends document
+            Combined trends document with trends for both genders
         """
         try:
-            trend_doc = self.trends_collection.find_one(
-                {},
-                sort=[("created_at", -1)]
-            )
+            if gender and gender != "all":
+                # Get specific gender trends
+                query = {"gender": {"$in": [gender, "all"]}}
+                trend_doc = self.trends_collection.find_one(
+                    query,
+                    sort=[("created_at", -1)]
+                )
 
-            if trend_doc:
-                trend_doc['_id'] = str(trend_doc['_id'])
-                return trend_doc
+                if trend_doc:
+                    trend_doc['_id'] = str(trend_doc['_id'])
+                    # Filter trend variables by gender
+                    filtered_variables = [
+                        tv for tv in trend_doc.get("trend_variables", [])
+                        if tv.get("gender") in [gender, "all", None]
+                    ]
+                    trend_doc["trend_variables"] = filtered_variables
+                    return trend_doc
+            else:
+                # Get trends for both male and female (for smart closet matching)
+                male_trends = self.trends_collection.find_one(
+                    {"gender": {"$in": ["male", "all"]}},
+                    sort=[("created_at", -1)]
+                )
+                female_trends = self.trends_collection.find_one(
+                    {"gender": {"$in": ["female", "all"]}},
+                    sort=[("created_at", -1)]
+                )
+
+                # Combine both gender trends
+                if male_trends or female_trends:
+                    combined_doc = {
+                        "trend_id": "combined_trends",
+                        "gender": "all",
+                        "trend_variables": [],
+                        "keywords": [],
+                        "overall_summary": "",
+                        "created_at": datetime.utcnow()
+                    }
+
+                    if male_trends:
+                        combined_doc["trend_variables"].extend(
+                            male_trends.get("trend_variables", [])
+                        )
+                        combined_doc["keywords"].extend(
+                            male_trends.get("keywords", [])
+                        )
+                        male_summary = male_trends.get("overall_summary", "")
+                        if male_summary:
+                            combined_doc["overall_summary"] += f"Men's Fashion: {male_summary} "
+
+                    if female_trends:
+                        combined_doc["trend_variables"].extend(
+                            female_trends.get("trend_variables", [])
+                        )
+                        combined_doc["keywords"].extend(
+                            female_trends.get("keywords", [])
+                        )
+                        female_summary = female_trends.get(
+                            "overall_summary", "")
+                        if female_summary:
+                            combined_doc["overall_summary"] += f"Women's Fashion: {female_summary}"
+
+                    # Remove duplicates from keywords
+                    combined_doc["keywords"] = list(
+                        set(combined_doc["keywords"]))
+
+                    return combined_doc
 
             return None
 

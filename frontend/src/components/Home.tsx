@@ -45,7 +45,7 @@ export default function Home() {
 
   return (
     <>
-      <div className="min-h-screen bg-gradient-to-br from-gray-950 via-gray-900 to-black relative overflow-hidden">
+      <div className="min-h-screen bg-linear-to-br from-gray-950 via-gray-900 to-black relative overflow-hidden">
         {/* Grid pattern overlay */}
         <div className="absolute inset-0 bg-[linear-gradient(rgba(139,92,246,0.03)_1px,transparent_1px),linear-gradient(90deg,rgba(139,92,246,0.03)_1px,transparent_1px)] bg-[size:64px_64px] [mask-image:radial-gradient(ellipse_80%_50%_at_50%_50%,black,transparent)]" />
 
@@ -253,7 +253,7 @@ const FeatureCard = ({
       <motion.div
         className={cn(
           "absolute inset-0 opacity-0 group-hover:opacity-10 transition-opacity duration-300",
-          `bg-gradient-to-br ${gradient}`
+          `bg-linear-to-br ${gradient}`
         )}
       />
 
@@ -262,7 +262,7 @@ const FeatureCard = ({
         <motion.div
           className={cn(
             "w-14 h-14 rounded-xl flex items-center justify-center mb-4",
-            `bg-gradient-to-br ${gradient} text-white shadow-lg`
+            `bg-linear-to-br ${gradient} text-white shadow-lg`
           )}
           whileHover={{ rotate: 360, scale: 1.1 }}
           transition={{ duration: 0.6 }}
@@ -278,7 +278,7 @@ const FeatureCard = ({
       </div>
 
       {/* Decorative corner element */}
-      <div className="absolute -bottom-6 -right-6 w-24 h-24 bg-gradient-to-br from-purple-500/20 to-pink-500/20 rounded-full opacity-20 group-hover:opacity-40 transition-opacity duration-300" />
+      <div className="absolute -bottom-6 -right-6 w-24 h-24 bg-linear-to-br from-purple-500/20 to-pink-500/20 rounded-full opacity-20 group-hover:opacity-40 transition-opacity duration-300" />
     </div>
   </motion.div>
 );

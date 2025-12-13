@@ -20,14 +20,13 @@ async function apiRequest<T>(
   const url = `${API_BASE_URL}${endpoint}`;
   const token = await getAuthToken();
 
-  const headers: HeadersInit = {
+  const headers: Record<string, string> = {
     "Content-Type": "application/json",
-    ...options.headers,
+    ...(options.headers as Record<string, string>),
   };
 
-  // Add authorization header if token exists
   if (token) {
-    headers["Authorization"] = `Bearer ${token}`;
+    headers.Authorization = `Bearer ${token}`;
   }
 
   const response = await fetch(url, {
@@ -153,12 +152,18 @@ export const closetAPI = {
 
 // Trends API functions
 export const trendsAPI = {
-  async updateTrends(): Promise<{ status: string; trend_id: string }> {
-    return apiRequest(API_ENDPOINTS.TRENDS_UPDATE, { method: "POST" });
+  async updateTrends(
+    gender: string = "all"
+  ): Promise<{ status: string; trend_id: string }> {
+    const params = new URLSearchParams({ gender });
+    return apiRequest(`${API_ENDPOINTS.TRENDS_UPDATE}?${params}`, {
+      method: "POST",
+    });
   },
 
-  async getCurrentTrends(): Promise<{ trends: GlobalTrend }> {
-    return apiRequest(API_ENDPOINTS.TRENDS_CURRENT);
+  async getCurrentTrends(gender?: string): Promise<{ trends: GlobalTrend }> {
+    const params = gender ? `?gender=${gender}` : "";
+    return apiRequest(`${API_ENDPOINTS.TRENDS_CURRENT}${params}`);
   },
 
   async updateScores(
@@ -204,7 +209,10 @@ export const recommendationsAPI = {
     return apiRequest(`${API_ENDPOINTS.OUTFIT_ALTERNATIVES(itemId)}?${params}`);
   },
 
-  async getHistory(userId: string, limit = 20): Promise<{ history: any[] }> {
+  async getHistory(
+    userId: string,
+    limit = 20
+  ): Promise<{ history: unknown[] }> {
     const params = new URLSearchParams({
       user_id: userId,
       limit: limit.toString(),

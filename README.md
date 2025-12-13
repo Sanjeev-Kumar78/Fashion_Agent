@@ -1,146 +1,564 @@
-# Fashion_Agent
+# Fashion Agent - AI-Powered Personal Stylist
 
-An AI-powered personal stylist that leverages public fashion trends and a user's private wardrobe to generate outfit recommendations.
+<div align="center">
+
+**Context-Aware Fashion Engine (CAFE)**  
+_Your wardrobe meets AI intelligence for personalized, trend-aware outfit recommendations_
+
+[![Python](https://img.shields.io/badge/Python-3.11+-blue.svg)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-0.115+-green.svg)](https://fastapi.tiangolo.com/)
+[![React](https://img.shields.io/badge/React-19.2+-61DAFB.svg)](https://reactjs.org/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5.9+-blue.svg)](https://www.typescriptlang.org/)
+[![MongoDB](https://img.shields.io/badge/MongoDB-Atlas-47A248.svg)](https://www.mongodb.com/)
+
+</div>
+
+---
+
+## 🎯 Overview
+
+**Fashion Agent** is an AI-powered personal styling assistant that combines your personal wardrobe with real-time fashion trends from the **Indian fashion market** to generate intelligent, personalized outfit recommendations. The system respects your privacy while keeping you stylish and trend-aware.
 
 ### Core Philosophy
 
-1.  **Trend Source:** Aggregated public signals only (Macro-trends).
-2.  **User Data:** Strictly local/private inventory (The Closet).
-3.  **Synthesis:** Trends act as a "spice," not the main ingredient.
+1. **Trend Source:** Aggregated from Indian e-commerce sites (Myntra, AJIO, Nykaa) and fashion media (Vogue India, Grazia)
+2. **User Data:** Strictly private wardrobe inventory with secure image storage
+3. **Synthesis:** AI-powered recommendations that balance personal style with current trends
 
 ---
 
-### Phase 1: The Tech Stack Strategy
+## ✨ Key Features
 
-- **LLM & Vision:** **Google Gemini Pro 1.5 & Gemini Pro Vision**.
-  - _Role:_ Image auto-tagging, trend report summarization, and final outfit styling generation.
-- **Database:** **MongoDB Atlas (with Vector Search)**.
-  - _Role:_ Storing closet items, trend metadata, and enabling semantic search (matching a vague trend like "Quiet Luxury" to specific items like "Beige Cashmere Sweater").
-- **Backend:** Python (FastAPI).
-- **Orchestrator:** LangChain (to manage Gemini prompts).
+### 🤖 AI-Powered Analysis
 
----
+- **Google Gemini Pro 1.5 Vision** for automatic clothing item recognition
+- **Gemini AI** for trend analysis and outfit styling suggestions
+- **Vector embeddings** for semantic fashion search
 
-### Phase 2: System Architecture Flow
+### 👗 Digital Closet Management
 
-#### Module A: The Trend Watcher (Public Data Ingestion)
+- Upload clothing items via photo
+- Automatic metadata extraction (category, color, material, pattern, fit)
+- Track wear frequency and favorite items
+- Search closet with natural language queries
 
-_Frequency: Weekly/Monthly Background Job_
+### 📈 Indian Fashion Trends Integration
 
-1.  **Data Collection:**
-    - Script fetches "Rising Queries" from Google Trends API (category: Apparel).
-    - Script scrapes public "Trending Now" pages from major fashion retailers or Pinterest Boards (using RSS feeds or official APIs).
-2.  **Gemini Analysis:**
-    - **Input:** A collage of trending images or list of keywords.
-    - **Prompt:** _"Analyze these images/text. Extract the top 5 dominant fashion variables currently trending. Focus on Color (e.g., 'Cherry Red'), Silhouette (e.g., 'Wide Leg'), and Aesthetic (e.g., 'Y2K'). Return as JSON."_
-3.  **MongoDB Storage (The "Trend Document"):**
-    - Create a `CurrentTrends` collection.
-    - Store the trend summaries and generate a **Vector Embedding** of the trend description using Gemini’s embedding model.
+- Real-time scraping from **Myntra**, **AJIO**, **Nykaa Fashion**
+- Fashion articles from **Vogue India**, **Grazia**, **Femina**
+- Trend analysis focused on:
+  - Ethnic wear (Anarkali, Kurta, Saree, Lehenga)
+  - Fusion styles (Indo-Western)
+  - Traditional fabrics (Handloom, Khadi, Banarasi)
+  - Cultural influences (Bollywood, regional styles)
 
-#### Module B: The Digital Closet (User Onboarding)
+### 💡 Smart Recommendations
 
-_Frequency: User Driven_
+- Occasion-based outfit suggestions (Bridal, Festive, Casual, Office, Party)
+- Trend-aware scoring with personal preference weighting
+- Alternative item suggestions
+- AI-generated styling advice
 
-1.  **Upload:** User takes a photo of their shirt/pants/shoes.
-2.  **Gemini Vision Processing:**
-    - **Input:** Image of the clothing item.
-    - **Prompt:** _"Identify this item. Return a JSON object with: Category, Color, Material, Pattern, Fit, and Occasion."_
-3.  **Vectorization:**
-    - Convert the item description (e.g., "Navy blue oversized wool blazer") into a Vector Embedding.
-4.  **MongoDB Storage (The "Closet"):**
-    - Save item in `UserCloset` collection with its metadata and vector embedding.
+### 🔒 Privacy-First Design
 
-#### Module C: The "Trend Score" Update Logic
-
-_Frequency: Triggered after Module A updates_
-
-1.  **The Matching Algorithm:**
-    - The system takes the `CurrentTrends` vector.
-    - It performs a **Vector Search** against the `UserCloset` collection.
-2.  **Scoring:**
-    - Items that are semantically close to current trends (e.g., User has "Baggy Jeans" $\leftrightarrow$ Trend is "Relaxed Denim") receive a temporary `trend_affinity` score (0 to 1).
-    - Items that do not match trends get a score of 0.
-3.  **Update:** Update the `trend_affinity` field in the user's specific MongoDB documents.
+- All wardrobe images stored securely in GridFS
+- No sharing of personal fashion data
+- Local authentication with JWT tokens
 
 ---
 
-### Phase 3: The Recommendation Engine (The "Blender")
+## 🏗️ Architecture
 
-This is where the user asks: _"What should I wear to brunch?"_
+### System Components
 
-#### Step 1: Retrieval (Filter & Sort)
+```
+┌─────────────────────────────────────────────────────────────┐
+│                    Frontend (React + TypeScript)            │
+│  • Digital Closet UI    • Trend Dashboard                  │
+│  • Outfit Generator     • User Authentication              │
+└─────────────────────────────────────────────────────────────┘
+                              ↓
+┌─────────────────────────────────────────────────────────────┐
+│                    Backend (FastAPI + Python)               │
+│  ┌──────────────────┐  ┌──────────────────┐               │
+│  │  Closet Service  │  │  Trend Watcher   │               │
+│  │  • Item Upload   │  │  • E-commerce    │               │
+│  │  • Search/Filter │  │  • Articles      │               │
+│  │  • Statistics    │  │  • AI Analysis   │               │
+│  └──────────────────┘  └──────────────────┘               │
+│                                                             │
+│  ┌──────────────────┐  ┌──────────────────┐               │
+│  │  Recommendation  │  │  Gemini Service  │               │
+│  │  • Outfit Logic  │  │  • Vision AI     │               │
+│  │  • Trend Score   │  │  • Embeddings    │               │
+│  │  • Alternatives  │  │  • Styling       │               │
+│  └──────────────────┘  └──────────────────┘               │
+└─────────────────────────────────────────────────────────────┘
+                              ↓
+┌─────────────────────────────────────────────────────────────┐
+│              MongoDB Atlas + GridFS                         │
+│  • User Closets    • Global Trends    • Vector Search     │
+│  • Image Storage   • Authentication    • Outfit History   │
+└─────────────────────────────────────────────────────────────┘
+```
 
-Query MongoDB for items matching "Brunch" (Occasion). Then, apply the **Weighted Sort Algorithm**:
+### Data Flow
 
-$$Score = (UserPreference \times 0.7) + (TrendAffinity \times 0.2) + (LastWornDecay \times 0.1)$$
+#### Module A: The Trend Watcher (Indian Fashion Market)
 
-- **UserPreference:** Based on items the user wears often.
-- **TrendAffinity:** The score calculated in Module C.
-- **Result:** This ensures the user sees clothes they actually like, but items that are _currently trendy_ float slightly higher in the list.
+_Frequency: Weekly/On-Demand_
 
-#### Step 2: The Styling Context (Gemini)
+1. **Data Collection:**
 
-Select the top Bottom, Top, and Layer/Shoe. Send them to Gemini.
+   - Scrape trending items from Myntra, AJIO, Nykaa Fashion
+   - Fetch fashion articles from Vogue India, Grazia, Femina
+   - Search Google News for Indian fashion trends
 
-- **System Prompt:**
-  > "You are a stylist. The user wants an outfit for [Occasion].
-  > Here are the selected items from their closet: [Item List].
-  > Here is the current trend context: [Trend Summary].
-  > **Rule:** Create an outfit using ONLY the user's items. Mention how the outfit subtly nods to the trend (if it does), but prioritize the user's comfort and style."
+2. **Keyword Extraction:**
 
-#### Step 3: Output
+   - Ethnic wear patterns (Anarkali, Kurta, Lehenga, etc.)
+   - Fusion style patterns (Indo-Western combinations)
+   - Fabric patterns (Handloom, Khadi, Banarasi)
+   - Embellishment patterns (Mirror Work, Chikankari, Zari)
 
-The UI displays the user's actual clothes arranged as an outfit, with a Gemini-generated caption:
+3. **Gemini AI Analysis:**
 
-> _"Here is a look for brunch. I've paired your **Navy Blazer** with your **White Tee**. This nods to the current 'Corporate Core' trend we are seeing this week, but keeps it relaxed enough for your personal style."_
+   - Analyze trends with Indian fashion context
+   - Extract trend variables (Ethnic Wear, Fusion, Fabric, Embellishment)
+   - Generate trend summary and embeddings
+
+4. **MongoDB Storage:**
+   - Store in `GlobalTrends` collection
+   - Include vector embeddings for semantic matching
+
+#### Module B: The Digital Closet
+
+_Frequency: User-Driven_
+
+1. **Upload:** User uploads clothing item photo
+2. **Gemini Vision Processing:**
+   - Analyze image and extract metadata
+   - Return JSON: Category, Color, Material, Pattern, Fit, Occasion, Style
+3. **Vectorization:**
+   - Generate embedding from item description
+4. **Storage:**
+   - Save to `UserCloset` collection with GridFS image reference
+   - Store metadata and vector embedding
+
+#### Module C: Trend Score Update
+
+_Frequency: After trend updates_
+
+1. **Vector Search:**
+   - Compare closet items with current trend embeddings
+2. **Scoring:**
+   - Calculate `trend_affinity` score (0-1)
+   - Higher scores for items matching current trends
+3. **Update:**
+   - Update `trend_affinity` field in user's closet items
+
+#### Module D: Recommendation Engine
+
+_Frequency: User-Requested_
+
+1. **Retrieval & Filtering:**
+
+   - Filter by occasion (Bridal, Festive, Casual, Office, Party)
+   - Apply weighted scoring:
+     ```
+     Score = (UserPreference × 0.7) + (TrendAffinity × 0.2) + (LastWornDecay × 0.1)
+     ```
+
+2. **Outfit Assembly:**
+
+   - Select Top, Bottom, Outerwear, Accessories
+   - Ensure color/style harmony
+
+3. **AI Styling:**
+
+   - Send to Gemini with Indian fashion context
+   - Generate personalized styling advice
+   - Reference current trends subtly
+
+4. **Output:**
+   - Display outfit with user's actual clothes
+   - Include AI-generated styling caption
 
 ---
 
-### Data Schema Example (MongoDB)
+## 📊 Database Schema
 
-**Collection: `UserCloset`**
+### Collection: `UserCloset`
 
 ```json
 {
-  "_id": "item_001",
-  "user_id": "user_x",
-  "image_url": "s3://...",
+  "_id": "ObjectId",
+  "item_id": "item_uuid_001",
+  "user_id": "user_uuid",
+  "image_endpoint": "/api/images/{file_id}",
+  "image_data": {
+    "file_id": "gridfs_file_id",
+    "full_url": "http://localhost:8000/api/images/{file_id}"
+  },
   "meta": {
-    "type": "Trousers",
-    "color": "Olive Green",
-    "fit": "Cargo",
-    "material": "Cotton"
+    "category": "Top",
+    "type": "Kurta",
+    "color": "Royal Blue",
+    "material": "Cotton",
+    "pattern": "Block Print",
+    "fit": "Regular",
+    "style": "Ethnic",
+    "occasion": ["Festive", "Casual"],
+    "season": ["Spring", "Summer", "Fall"]
   },
-  "embedding": [0.12, -0.45, ...],  // Used for Vector Search
+  "embedding": [0.12, -0.45, ...],
   "usage_stats": {
-    "times_worn": 15,
-    "last_worn": "2023-10-10"
+    "times_worn": 5,
+    "last_worn": "2025-12-10T10:00:00Z",
+    "favorite": true,
+    "rating": 5
   },
-  "current_trend_score": 0.8 // Updates weekly via Module C
+  "trend_affinity": 0.85,
+  "created_at": "2025-12-01T10:00:00Z",
+  "updated_at": "2025-12-13T10:00:00Z"
 }
 ```
 
-**Collection: `GlobalTrends`**
+### Collection: `GlobalTrends`
 
 ```json
 {
-  "_id": "week_42_2023",
-  "sources": ["Pinterest", "Vogue"],
-  "keywords": ["Cargo", "Utility", "Earth Tones"],
-  "embedding": [0.15, -0.41, ...] // Comparison vector
+  "_id": "ObjectId",
+  "trend_id": "trend_week_50_2025_abc123",
+  "week_identifier": "week_50_2025",
+  "market": "Indian",
+  "sources": ["Myntra", "AJIO", "Vogue India", "Grazia"],
+  "keywords": ["Anarkali", "Kurta Set", "Indo-Western", "Handloom", ...],
+  "trend_variables": [
+    {
+      "variable_type": "Ethnic Wear",
+      "value": "Anarkali Suits",
+      "confidence": 0.85,
+      "description": "Traditional Anarkali with modern cuts trending",
+      "market": "Indian"
+    }
+  ],
+  "overall_summary": "Indian fashion trends focus on ethnic wear...",
+  "shopping_sources": ["Myntra", "AJIO", "Nykaa Fashion"],
+  "article_sources": ["Vogue India", "Grazia", "Femina"],
+  "embedding": [0.15, -0.41, ...],
+  "created_at": "2025-12-13T10:00:00Z",
+  "expires_at": "2026-01-13T10:00:00Z"
+}
+```
+
+### Collection: `Users`
+
+```json
+{
+  "_id": "ObjectId",
+  "user_id": "user_uuid",
+  "email": "user@example.com",
+  "username": "fashionista",
+  "password_hash": "bcrypt_hash",
+  "created_at": "2025-12-01T10:00:00Z"
 }
 ```
 
 ---
 
-### Why this works
+## 🚀 Getting Started
 
-1.  **Privacy Safe:** The AI only "looks" at the public internet for learning. It only "looks" at the user's closet for retrieval. It never sends user photos to a public model for training.
-2.  **No Hallucinations:** Because the final outfit is strictly selected from the MongoDB `UserCloset` list, Gemini cannot suggest buying new clothes or wearing items the user doesn't own.
-3.  **Low Friction:** The `current_trend_score` is pre-calculated. When the user opens the app, the sorting is instant; they don't have to wait for the AI to analyze trends in real-time.
+### Prerequisites
+
+- **Python 3.11+**
+- **Node.js 18+**
+- **MongoDB Atlas** account
+- **Google Gemini API** key
+
+### Backend Setup
+
+1. **Clone the repository:**
+
+   ```bash
+   git clone https://github.com/Sanjeev-Kumar78/Fashion_Agent.git
+   cd Fashion_Agent/backend
+   ```
+
+2. **Install dependencies:**
+
+   ```bash
+   # Using uv (recommended)
+   uv sync
+
+   # Or using pip
+   pip install -r requirements.txt
+   ```
+
+3. **Configure environment variables:**
+
+   ```bash
+   cp .env.example .env
+   ```
+
+   Edit `.env` with your credentials:
+
+   ```env
+   MONGO_URI=mongodb+srv://username:password@cluster.mongodb.net/
+   MONGO_DB_NAME=fashion_agent
+   GOOGLE_API_KEY=your_gemini_api_key
+   JWT_SECRET=your_secret_key
+   HOST=localhost
+   PORT=8000
+   ```
+
+4. **Run the backend:**
+
+   ```bash
+   uv run uvicorn app:app --reload --host localhost --port 8000
+   ```
+
+   Backend will be available at: `http://localhost:8000`
+   API docs: `http://localhost:8000/docs`
+
+### Frontend Setup
+
+1. **Navigate to frontend:**
+
+   ```bash
+   cd ../frontend
+   ```
+
+2. **Install dependencies:**
+
+   ```bash
+   npm install
+   ```
+
+3. **Configure API endpoint:**
+
+   ```bash
+   cp .env.example .env
+   ```
+
+   Edit `.env`:
+
+   ```env
+   VITE_API_BASE_URL=http://localhost:8000
+   ```
+
+4. **Run the frontend:**
+
+   ```bash
+   npm run dev
+   ```
+
+   Frontend will be available at: `http://localhost:5173`
 
 ---
 
-### Next Step
+## 📱 Usage Guide
 
-Would you like me to generate the **Python code for the "Module C" logic** (using `pymongo` to calculate the vector similarity between the Trends and the Closet)?
+### 1. Authentication
+
+- **Sign Up:** Create account with email/username/password
+- **Sign In:** Login to access your digital closet
+
+### 2. Build Your Closet
+
+- Click **"Upload Item"** → Take/select photo of clothing
+- AI automatically analyzes and tags the item
+- Review extracted metadata (editable if needed)
+- Item saved to your closet with image
+
+### 3. Browse Trends
+
+- Navigate to **"Trends Dashboard"**
+- View current Indian fashion trends
+- See your trending closet items
+- Explore trend variables and insights
+
+### 4. Generate Outfits
+
+- Go to **"Outfit Generator"**
+- Select occasion (Bridal, Festive, Casual, Office, Party)
+- Optional: Filter by specific categories
+- Receive AI-styled outfit from your closet
+- Get personalized styling advice
+
+### 5. Manage Closet
+
+- **Search:** Natural language queries ("blue kurta")
+- **Filter:** By type, occasion, season
+- **Track:** View wear statistics
+- **Favorite:** Mark most-loved items
+- **Delete:** Remove items you no longer own
+
+---
+
+## 🔧 API Endpoints
+
+### Authentication
+
+- `POST /api/auth/register` - Register new user
+- `POST /api/auth/login` - User login
+
+### Closet Management
+
+- `POST /api/closet/items` - Upload clothing item
+- `GET /api/closet/items` - Get user's closet items
+- `GET /api/closet/items/{item_id}` - Get specific item
+- `PATCH /api/closet/items/{item_id}` - Update item
+- `DELETE /api/closet/items/{item_id}` - Delete item
+- `GET /api/closet/search` - Search closet
+- `GET /api/closet/trending` - Get trending items
+- `GET /api/closet/stats` - Get closet statistics
+
+### Trends
+
+- `POST /api/trends/update` - Update fashion trends
+- `GET /api/trends/current` - Get current trends
+- `POST /api/trends/score/update` - Update trend scores
+
+### Recommendations
+
+- `POST /api/outfit/recommend` - Generate outfit recommendation
+- `GET /api/outfit/alternatives/{item_id}` - Get alternative items
+- `GET /api/outfit/history` - Get recommendation history
+
+### System
+
+- `GET /api/health` - Health check
+- `GET /api/images/{file_id}` - Retrieve clothing image
+
+---
+
+## 🛠️ Technology Stack
+
+### Backend
+
+- **Framework:** FastAPI
+- **Language:** Python 3.11+
+- **AI/ML:** Google Gemini Pro 1.5 Vision
+- **Database:** MongoDB Atlas with GridFS
+- **Vector Search:** MongoDB Vector Search
+- **Authentication:** JWT (PyJWT) + bcrypt
+- **Web Scraping:** BeautifulSoup4, requests
+- **Image Processing:** Pillow
+
+### Frontend
+
+- **Framework:** React 19.2
+- **Language:** TypeScript 5.9
+- **Routing:** React Router DOM 7
+- **Styling:** Tailwind CSS 4.1
+- **UI Components:** Lucide React
+- **Animations:** Framer Motion
+- **Storage:** LocalForage
+- **Build Tool:** Vite (Rolldown)
+
+---
+
+## 📂 Project Structure
+
+```
+Fashion_Agent/
+├── backend/
+│   ├── app.py                 # Main FastAPI application
+│   ├── config.py              # Configuration settings
+│   ├── database.py            # MongoDB connection
+│   ├── models.py              # Pydantic models
+│   ├── services/
+│   │   ├── auth_service.py           # Authentication logic
+│   │   ├── closet_service.py         # Closet management
+│   │   ├── gemini_service.py         # Gemini AI integration
+│   │   ├── recommendation_engine.py  # Outfit recommendations
+│   │   ├── trend_score_service.py    # Trend scoring
+│   │   └── trend_watcher.py          # Indian trends scraping
+│   └── utils/
+│       ├── gridfs_service.py             # Image storage
+│       └── indian_fashion_scrapers.py    # Shopping site scrapers
+│
+├── frontend/
+│   ├── src/
+│   │   ├── components/
+│   │   │   ├── Dashboard.tsx         # Main dashboard
+│   │   │   ├── MyCloset.tsx          # Closet view
+│   │   │   ├── ItemUpload.tsx        # Upload interface
+│   │   │   ├── OutfitGenerator.tsx   # Outfit generation
+│   │   │   ├── TrendsDashboard.tsx   # Trends display
+│   │   │   ├── Signin.tsx            # Login page
+│   │   │   └── Signup.tsx            # Registration page
+│   │   ├── contexts/
+│   │   │   └── AuthContext.tsx       # Auth state management
+│   │   ├── services/
+│   │   │   └── api.ts                # API client
+│   │   └── types/
+│   │       └── index.ts              # TypeScript types
+│   └── package.json
+│
+├── INDIAN_FASHION_TRENDS_IMPLEMENTATION.md
+├── LICENSE
+└── README.md
+```
+
+---
+
+## 📈 Future Enhancements
+
+- [ ] Mobile app (React Native)
+- [ ] More Indian shopping sites (Flipkart Fashion, Amazon India)
+- [ ] Indian fashion influencer content integration
+- [ ] Regional language support (Hindi, Tamil, Bengali)
+- [ ] Designer collections from Fashion Week
+- [ ] Sustainability scoring for clothing
+- [ ] Virtual try-on with AR
+- [ ] Social sharing features
+- [ ] Outfit planning calendar
+- [ ] Weather-based recommendations
+
+---
+
+## 🤝 Contributing
+
+Contributions are welcome! Please feel free to submit a Pull Request.
+
+1. Fork the repository
+2. Create your feature branch (`git checkout -b feature/AmazingFeature`)
+3. Commit your changes (`git commit -m 'Add some AmazingFeature'`)
+4. Push to the branch (`git push origin feature/AmazingFeature`)
+5. Open a Pull Request
+
+---
+
+## 📄 License
+
+This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+
+---
+
+## 👏 Acknowledgments
+
+- **Google Gemini AI** for powerful vision and language models
+- **MongoDB Atlas** for scalable database and vector search
+- **Indian Fashion Industry** for inspiration and trend data
+- Open source community for amazing tools and libraries
+
+---
+
+## 📞 Support
+
+For questions or support:
+
+- **GitHub Issues:** [Create an issue](https://github.com/Sanjeev-Kumar78/Fashion_Agent/issues)
+- **Email:** Contact through GitHub profile
+
+---
+
+<div align="center">
+
+**Made with ❤️ for fashion enthusiasts**
+
+⭐ Star this repo if you find it helpful!
+
+</div>

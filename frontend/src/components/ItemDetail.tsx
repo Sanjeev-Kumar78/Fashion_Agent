@@ -13,7 +13,7 @@ import {
   Loader2,
   AlertCircle,
 } from "lucide-react";
-import { useAuth } from "../contexts/AuthContext";
+import { useAuth } from "../hooks/useAuth";
 import { closetAPI } from "../services/api";
 import type { ClosetItem } from "../types";
 import { cn } from "../lib/utils";
@@ -115,7 +115,7 @@ export default function ItemDetail() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-black via-purple-950/20 to-black flex items-center justify-center">
+      <div className="min-h-screen bg-linear-to-br from-black via-purple-950/20 to-black flex items-center justify-center">
         <Loader2 className="h-12 w-12 animate-spin text-purple-500" />
       </div>
     );
@@ -123,7 +123,7 @@ export default function ItemDetail() {
 
   if (error || !item) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-black via-purple-950/20 to-black">
+      <div className="min-h-screen bg-linear-to-br from-black via-purple-950/20 to-black">
         <div className="max-w-4xl mx-auto px-4 py-12">
           <div className="bg-red-500/10 border border-red-500/30 rounded-xl p-6 flex items-center gap-3">
             <AlertCircle className="h-6 w-6 text-red-400" />
@@ -142,7 +142,7 @@ export default function ItemDetail() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-black via-purple-950/20 to-black">
+    <div className="min-h-screen bg-linear-to-br from-black via-purple-950/20 to-black">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
         {/* Back Button */}
         <motion.div

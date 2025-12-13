@@ -11,7 +11,7 @@ import {
   Palette,
   Shirt,
 } from "lucide-react";
-import { useAuth } from "../contexts/AuthContext";
+import { useAuth } from "../hooks/useAuth";
 import { trendsAPI, closetAPI } from "../services/api";
 import type { GlobalTrend, ClosetItem } from "../types";
 import { Link } from "react-router-dom";
@@ -23,10 +23,6 @@ export default function TrendsDashboard() {
   const [loading, setLoading] = useState(true);
   const [updating, setUpdating] = useState(false);
   const [error, setError] = useState("");
-
-  useEffect(() => {
-    loadData();
-  }, [user]);
 
   const loadData = async () => {
     try {
@@ -44,6 +40,16 @@ export default function TrendsDashboard() {
           0.6,
           12
         );
+        console.log("Trending Items Response:", itemsResponse);
+        console.log(
+          "Items with image data:",
+          itemsResponse.items?.map((item) => ({
+            item_id: item.item_id,
+            has_image_data: !!item.image_data,
+            full_url: item.image_data?.full_url,
+            file_id: item.image_data?.file_id,
+          }))
+        );
         setTrendingItems(itemsResponse.items || []);
       }
     } catch (err) {
@@ -53,6 +59,11 @@ export default function TrendsDashboard() {
       setLoading(false);
     }
   };
+
+  useEffect(() => {
+    loadData();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user]);
 
   const handleUpdateTrends = async () => {
     try {
@@ -76,14 +87,14 @@ export default function TrendsDashboard() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-black via-purple-950/20 to-black flex items-center justify-center">
+      <div className="min-h-screen bg-linear-to-br from-black via-purple-950/20 to-black flex items-center justify-center">
         <Loader2 className="h-12 w-12 animate-spin text-purple-500" />
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-black via-purple-950/20 to-black">
+    <div className="min-h-screen bg-linear-to-br from-black via-purple-950/20 to-black">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
         {/* Header */}
         <motion.div
@@ -136,7 +147,7 @@ export default function TrendsDashboard() {
             className="bg-black/40 backdrop-blur-xl rounded-3xl p-8 border border-white/10 mb-8"
           >
             <div className="flex items-center gap-3 mb-6">
-              <div className="p-3 bg-gradient-to-br from-purple-500 to-pink-600 rounded-xl">
+              <div className="p-3 bg-linear-to-br from-purple-500 to-pink-600 rounded-xl">
                 <Sparkles className="h-6 w-6 text-white" />
               </div>
               <div>
@@ -172,12 +183,12 @@ export default function TrendsDashboard() {
                   >
                     <div className="flex items-center justify-between mb-2">
                       <span className="text-gray-400 text-sm">
-                        {variable.type}
+                        {variable.type || variable.variable_type || "Unknown"}
                       </span>
-                      {getTypeIcon(variable.type)}
+                      {getTypeIcon(variable.type || variable.variable_type)}
                     </div>
                     <p className="text-white font-semibold text-lg capitalize">
-                      {variable.value}
+                      {variable.value || "N/A"}
                     </p>
                     {variable.confidence && (
                       <div className="mt-2 flex items-center gap-2">
@@ -264,13 +275,27 @@ export default function TrendsDashboard() {
                             alt={item.meta?.type || "Clothing item"}
                             className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300"
                             onError={(e) => {
+                              console.error("Image load error:", {
+                                url: item.image_data?.full_url,
+                                file_id: item.image_data?.file_id,
+                                item_id: item.item_id,
+                              });
                               e.currentTarget.src =
                                 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="100" height="100"%3E%3Crect fill="%23374151" width="100" height="100"/%3E%3C/svg%3E';
+                            }}
+                            onLoad={() => {
+                              console.log(
+                                "Image loaded successfully:",
+                                item.image_data?.full_url
+                              );
                             }}
                           />
                         ) : (
                           <div className="w-full h-full flex items-center justify-center">
                             <Shirt className="h-12 w-12 text-gray-600" />
+                            <p className="text-xs text-gray-500 mt-2">
+                              No image
+                            </p>
                           </div>
                         )}
 
@@ -333,6 +358,10 @@ export default function TrendsDashboard() {
 }
 
 function getTypeIcon(type: string) {
+  if (!type) {
+    return <Sparkles className="h-5 w-5 text-cyan-400" />;
+  }
+
   switch (type.toLowerCase()) {
     case "color":
       return <Palette className="h-5 w-5 text-purple-400" />;
